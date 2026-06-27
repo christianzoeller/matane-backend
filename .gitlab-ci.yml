@@ -1,0 +1,21 @@
+stages:
+  - test
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+test:
+  image: gradle:9-jdk21
+  stage: test
+  rules:
+    - if: $CI_COMMIT_REF_PROTECTED == 'true' || $CI_PIPELINE_SOURCE == 'merge_request_event'
+      when: on_success
+    - when: manual
+      allow_failure: true
+  script:
+    - ./gradlew test
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - '**/test-results/**/TEST-*.xml'
