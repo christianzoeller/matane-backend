@@ -1,19 +1,26 @@
 plugins {
-    alias(libs.plugins.kotlinJvm)
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ktor)
 }
 
 group = "christianzoeller.dev.matane.backend"
 version = "1.0.0"
+
 application {
     mainClass = "christianzoeller.dev.matane.backend.ApplicationKt"
 }
 
+kotlin {
+    jvmToolchain(21)
+}
+
 dependencies {
-    
     implementation(libs.logback)
-    implementation(libs.ktor.serverCore)
-    implementation(libs.ktor.serverNetty)
-    testImplementation(libs.ktor.serverTestHost)
-    testImplementation(libs.kotlin.testJunit)
+    implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.netty)
+
+    testImplementation(libs.konsist)
+    testImplementation(libs.ktor.server.test.host)
+    testImplementation(libs.kotlin.test.junit)
 }
