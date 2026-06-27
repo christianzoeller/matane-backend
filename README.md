@@ -1,6 +1,8 @@
 # Japanese dictionary backend
 
-An experimental backend for the Japanese dictionary app I am working on.
+An experimental backend for the
+[Japanese dictionary app](https://christianzoeller.com/showcase.html) I am
+working on.
 
 This experiment serves two purposes:
 1. Have a backend implemented in Kotlin. The current implementation is built
