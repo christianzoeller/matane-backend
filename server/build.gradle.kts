@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ktor)
+    alias(libs.plugins.sqldelight)
 }
 
 group = "christianzoeller.dev.matane.backend"
@@ -11,14 +12,32 @@ application {
     mainClass = "christianzoeller.dev.matane.backend.ApplicationKt"
 }
 
+sqldelight {
+    databases {
+        create("DictionaryDatabase") {
+            packageName.set("christianzoeller.dev.matane.backend.db")
+            dialect(libs.sqldelight.dialect.sqlite)
+        }
+    }
+}
+
 kotlin {
     jvmToolchain(21)
 }
 
 dependencies {
     implementation(libs.logback)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.content.negotiation)
+    implementation(libs.ktor.server.di)
     implementation(libs.ktor.server.netty)
+    implementation(libs.ktor.server.request.validation)
+    implementation(libs.sqldelight.coroutines.extensions)
+    implementation(libs.sqldelight.primitive.adapters)
+    implementation(libs.sqldelight.sqlite.driver)
 
     testImplementation(libs.konsist)
     testImplementation(libs.ktor.server.test.host)
