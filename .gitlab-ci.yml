@@ -1,8 +1,16 @@
 stages:
   - test
+  - build
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .gradle/caches
+    - .gradle/wrapper
 
 test:
   image: gradle:9-jdk21
@@ -19,3 +27,20 @@ test:
     reports:
       junit:
         - '**/test-results/**/TEST-*.xml'
+
+build:
+  image: gradle:9-jdk21
+  stage: build
+  needs:
+    - test
+  rules:
+    - if: $CI_COMMIT_REF_PROTECTED == 'true' || $CI_PIPELINE_SOURCE == 'merge_request_event'
+      when: on_success
+    - when: manual
+      allow_failure: true
+  script:
+    - ./gradlew buildFatJar
+  artifacts:
+    paths:
+      - build/libs/*-all.jar
+    expire_in: 1 week
