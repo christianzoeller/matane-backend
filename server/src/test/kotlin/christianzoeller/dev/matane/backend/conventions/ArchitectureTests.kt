@@ -1,26 +1,28 @@
 package christianzoeller.dev.matane.backend.conventions
 
+import christianzoeller.dev.matane.backend.conventions.extensions.defaultScope
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.architecture.KoArchitectureCreator.assertArchitecture
+import com.lemonappdev.konsist.api.ext.list.withPackage
+import com.lemonappdev.konsist.api.verify.assertEmpty
+import com.lemonappdev.konsist.api.verify.assertTrue
 import kotlin.test.Test
 
-class ArchitectureTest {
+class ArchitectureTests {
+    // region Dependencies between layers
     @Test
     fun `feature layer depends on repository layer`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
-                Layers.feature.dependsOn(
-                    layer = Layers.repository,
-                    strict = true
-                )
+                Layers.feature.dependsOn(Layers.repository)
             }
     }
 
     @Test
     fun `feature layer does not depend on app or datasource layer`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
                 Layers.feature.doesNotDependOn(Layers.app)
                 Layers.feature.doesNotDependOn(Layers.datasource)
@@ -30,19 +32,16 @@ class ArchitectureTest {
     @Test
     fun `route layer depends on service layer`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
-                Layers.route.dependsOn(
-                    layer = Layers.service,
-                    strict = true
-                )
+                Layers.route.dependsOn(Layers.service)
             }
     }
 
     @Test
     fun `route layer does not depend on repository, datasource or app layer`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
                 Layers.route.doesNotDependOn(Layers.app)
                 Layers.route.doesNotDependOn(Layers.repository)
@@ -53,19 +52,16 @@ class ArchitectureTest {
     @Test
     fun `service layer depends on repository layer`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
-                Layers.service.dependsOn(
-                    layer = Layers.repository,
-                    strict = true
-                )
+                Layers.service.dependsOn(Layers.repository)
             }
     }
 
     @Test
     fun `service layer does not depend on app, route or datasource layer`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
                 Layers.service.doesNotDependOn(Layers.app)
                 Layers.service.doesNotDependOn(Layers.route)
@@ -76,19 +72,16 @@ class ArchitectureTest {
     @Test
     fun `repository layer depends on datasource layer`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
-                Layers.repository.dependsOn(
-                    layer = Layers.datasource,
-                    strict = true
-                )
+                Layers.repository.dependsOn(Layers.datasource)
             }
     }
 
     @Test
     fun `repository layer does not depend on app or feature layer`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
                 Layers.repository.doesNotDependOn(Layers.app)
                 Layers.repository.doesNotDependOn(Layers.feature)
@@ -98,19 +91,16 @@ class ArchitectureTest {
     @Test
     fun `datasource layer depends only on model layer`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
-                Layers.datasource.dependsOn(
-                    layer = Layers.model,
-                    strict = true
-                )
+                Layers.datasource.dependsOn(Layers.model)
             }
     }
 
     @Test
     fun `datasource layer does not depend on app, feature or repository layer`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
                 Layers.datasource.doesNotDependOn(Layers.app)
                 Layers.datasource.doesNotDependOn(Layers.feature)
@@ -121,9 +111,116 @@ class ArchitectureTest {
     @Test
     fun `model layer depends on nothing`() {
         Konsist
-            .scopeFromProject()
+            .defaultScope()
             .assertArchitecture {
                 Layers.model.dependsOnNothing()
             }
     }
+    // endregion
+
+    // region Correctness within layers
+    @Test
+    fun `classes in repository package implement an interface of same name`() {
+        Konsist.defaultScope()
+            .classes()
+            .withPackage(Packages.REPOSITORY)
+            .assertTrue { repositoryImplementation ->
+                val repositoryBaseName = repositoryImplementation
+                    .name
+                    .replace(
+                        oldValue = NamingConventions.REPOSITORY_IMPL_SUFFIX,
+                        newValue = ""
+                    )
+                val repositoryName = "$repositoryBaseName${NamingConventions.REPOSITORY_SUFFIX}"
+
+                repositoryImplementation.hasParentInterface { repository ->
+                    repository.name == repositoryName
+                }
+            }
+    }
+
+    @Test
+    fun `repository implementations only have one direct parent`() {
+        Konsist.defaultScope()
+            .classes()
+            .withPackage(Packages.REPOSITORY)
+            .assertTrue { repositoryImplementation ->
+                repositoryImplementation.parents().size == 1
+            }
+    }
+
+    @Test
+    fun `repository implementations' public API only contains overrides`() {
+        Konsist.defaultScope()
+            .classes()
+            .withPackage(Packages.REPOSITORY)
+            .assertTrue { repositoryImplementation ->
+                val functionsCorrect = repositoryImplementation.hasAllFunctions { function ->
+                    function.hasOverrideModifier || function.hasPrivateModifier
+                }
+
+                val propertiesCorrect = repositoryImplementation.hasAllProperties { property ->
+                    property.hasOverrideModifier || property.hasPrivateModifier
+                }
+
+                functionsCorrect && propertiesCorrect
+            }
+    }
+
+    @Test
+    fun `classes in datasource package implement an interface of same name`() {
+        Konsist.defaultScope()
+            .classes()
+            .withPackage(Packages.DATASOURCE)
+            .assertTrue { datasourceImplementation ->
+                val datasourceBaseName = datasourceImplementation
+                    .name
+                    .replace(
+                        oldValue = NamingConventions.DATASOURCE_IMPL_SUFFIX,
+                        newValue = ""
+                    )
+                val datasourceSuffix = "$datasourceBaseName${NamingConventions.DATASOURCE_SUFFIX}"
+
+                datasourceImplementation.hasParentInterface { datasource ->
+                    datasource.name == datasourceSuffix
+                }
+            }
+    }
+
+    @Test
+    fun `datasource implementations only have one direct parent`() {
+        Konsist.defaultScope()
+            .classes()
+            .withPackage(Packages.DATASOURCE)
+            .assertTrue { datasourceImplementation ->
+                datasourceImplementation.parents().size == 1
+            }
+    }
+
+    @Test
+    fun `datasource implementations' public API only contains overrides`() {
+        Konsist.defaultScope()
+            .classes()
+            .withPackage(Packages.DATASOURCE)
+            .assertTrue { datasourceImplementation ->
+                val functionsCorrect = datasourceImplementation.hasAllFunctions { function ->
+                    function.hasOverrideModifier || function.hasPrivateModifier
+                }
+
+                val propertiesCorrect = datasourceImplementation.hasAllProperties { property ->
+                    property.hasOverrideModifier || property.hasPrivateModifier
+                }
+
+                functionsCorrect && propertiesCorrect
+            }
+    }
+
+    @Test
+    fun `model layer does not contain interfaces`() {
+        Konsist.defaultScope()
+            .interfaces()
+            .withPackage(Packages.MODEL)
+            .assertEmpty()
+    }
+    // endregion
 }

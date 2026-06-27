@@ -28,18 +28,18 @@ object Packages {
     /**
      * Contains domain models, aggregates and transformations on domain models.
      */
-    const val DOMAIN_MODELS = "$BASE.model.domain.."
+    const val DOMAIN_MODEL = "$BASE.model.domain.."
 
     /**
      * Contains database entities and other models that may be needed for
      * persisting data.
      */
-    const val DATABASE_MODELS = "$BASE.model.persistent.."
+    const val DATABASE_MODEL = "$BASE.model.persistent.."
 
     /**
      * Contains API models.
      */
-    const val API_MODELS = "$BASE.model.api.."
+    const val API_MODEL = "$BASE.model.api.."
 
     /**
      * Contains repositories used as gateway to the data layer.
@@ -87,4 +87,20 @@ object Layers {
     val service = Layer("Service", Packages.SERVICE)
     val route = Layer("Route", Packages.ROUTE)
     val app = Layer("App", Packages.APP)
+}
+
+/**
+ * Naming conventions used in the project.
+ *
+ * For making it as easy as possible to write tests, repositories and
+ * datasources must always define an interface and an implementation.
+ */
+object NamingConventions {
+    const val SERVICE_SUFFIX = "Service"
+    const val REPOSITORY_SUFFIX = "Repository"
+    const val REPOSITORY_IMPL_SUFFIX = "RepositoryImpl"
+    const val DATASOURCE_SUFFIX = "Datasource"
+    const val DATASOURCE_IMPL_SUFFIX = "DatasourceImpl"
+    const val API_MODEL_REQUEST_SUFFIX = "Request"
+    const val API_MODEL_RESPONSE_SUFFIX = "Response"
 }
