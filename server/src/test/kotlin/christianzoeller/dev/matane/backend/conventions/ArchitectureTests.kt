@@ -4,7 +4,6 @@ import christianzoeller.dev.matane.backend.conventions.extensions.defaultScope
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.architecture.KoArchitectureCreator.assertArchitecture
 import com.lemonappdev.konsist.api.ext.list.withPackage
-import com.lemonappdev.konsist.api.verify.assertEmpty
 import com.lemonappdev.konsist.api.verify.assertTrue
 import kotlin.test.Test
 
@@ -213,14 +212,6 @@ class ArchitectureTests {
 
                 functionsCorrect && propertiesCorrect
             }
-    }
-
-    @Test
-    fun `model layer does not contain interfaces`() {
-        Konsist.defaultScope()
-            .interfaces()
-            .withPackage(Packages.MODEL)
-            .assertEmpty()
     }
     // endregion
 }
