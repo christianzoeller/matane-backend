@@ -1,0 +1,36 @@
+CREATE TABLE kanji (
+    literal TEXT NOT NULL PRIMARY KEY,
+    subsetType TEXT NOT NULL,
+    kyouikuGrade INTEGER,
+    jinmeiyouIsJouyouVariant INTEGER,
+    nanori TEXT AS kotlin.collections.List<kotlin.String> NOT NULL
+);
+
+CREATE TABLE readingMeaningGroup (
+    kanjiLiteral TEXT NOT NULL,
+    groupIndex INTEGER NOT NULL,
+    meanings TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
+    onyomi TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
+    kunyomi TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
+    PRIMARY KEY (kanjiLiteral, groupIndex),
+    FOREIGN KEY (kanjiLiteral) REFERENCES kanji(literal)
+);
+
+insertKanji:
+INSERT INTO kanji(literal, subsetType, kyouikuGrade, jinmeiyouIsJouyouVariant, nanori)
+VALUES (?, ?, ?, ?, ?);
+
+insertReadingMeaningGroup:
+INSERT INTO readingMeaningGroup(kanjiLiteral, groupIndex, meanings, onyomi, kunyomi)
+VALUES (?, ?, ?, ?, ?);
+
+selectKanjiByLiteral:
+SELECT kanji.literal, kanji.subsetType, kanji.kyouikuGrade, kanji.jinmeiyouIsJouyouVariant, kanji.nanori
+FROM kanji
+WHERE literal = ?;
+
+selectGroupsByLiteral:
+SELECT readingMeaningGroup.meanings, readingMeaningGroup.onyomi, readingMeaningGroup.kunyomi
+FROM readingMeaningGroup
+WHERE kanjiLiteral = ?
+ORDER BY groupIndex;
