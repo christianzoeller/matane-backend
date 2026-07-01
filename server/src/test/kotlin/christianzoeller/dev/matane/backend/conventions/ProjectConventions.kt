@@ -94,6 +94,9 @@ object Layers {
  *
  * For making it as easy as possible to write tests, repositories and
  * datasources must always define an interface and an implementation.
+ *
+ * Since services are only used trivially in routes, they do not need to offer
+ * the same amount of testability like repositories and datasources do.
  */
 object NamingConventions {
     const val SERVICE_SUFFIX = "Service"

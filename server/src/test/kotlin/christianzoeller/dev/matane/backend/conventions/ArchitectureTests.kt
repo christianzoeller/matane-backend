@@ -119,6 +119,16 @@ class ArchitectureTests {
 
     // region Correctness within layers
     @Test
+    fun `classes in service package do not implement interfaces`() {
+        Konsist.defaultScope()
+            .classes()
+            .withPackage(Packages.SERVICE)
+            .assertTrue { service ->
+                service.parentInterfaces().isEmpty()
+            }
+    }
+
+    @Test
     fun `classes in repository package implement an interface of same name`() {
         Konsist.defaultScope()
             .classes()

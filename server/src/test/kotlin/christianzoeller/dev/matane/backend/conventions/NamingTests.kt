@@ -10,7 +10,7 @@ class NamingTests {
     @Test
     fun `services have correct suffix`() {
         Konsist.defaultScope()
-            .interfaces()
+            .classes()
             .withPackage(Packages.SERVICE)
             .assertTrue { it.name.endsWith(NamingConventions.SERVICE_SUFFIX) }
     }
