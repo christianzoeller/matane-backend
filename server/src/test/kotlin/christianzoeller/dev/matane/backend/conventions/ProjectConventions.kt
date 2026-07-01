@@ -31,17 +31,6 @@ object Packages {
     const val DOMAIN_MODEL = "$BASE.model.domain.."
 
     /**
-     * Contains database entities and other models that may be needed for
-     * persisting data.
-     */
-    const val DATABASE_MODEL = "$BASE.model.persistent.."
-
-    /**
-     * Contains API models.
-     */
-    const val API_MODEL = "$BASE.model.api.."
-
-    /**
      * Contains repositories used as gateway to the data layer.
      */
     const val REPOSITORY = "$BASE.repository.."
@@ -67,6 +56,11 @@ object Packages {
      * Contains the routes or endpoints provided by the server.
      */
     const val ROUTE = "$BASE.feature.route.."
+
+    /**
+     * Contains API models only used by routes and services.
+     */
+    const val API_MODEL = "$BASE.feature.api.."
 
     /**
      * Contains configurations, the entry point of the application etc.

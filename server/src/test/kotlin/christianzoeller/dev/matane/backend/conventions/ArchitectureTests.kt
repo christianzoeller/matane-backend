@@ -118,6 +118,7 @@ class ArchitectureTests {
     // endregion
 
     // region Correctness within layers
+    // region Feature
     @Test
     fun `classes in service package do not implement interfaces`() {
         Konsist.defaultScope()
@@ -128,6 +129,22 @@ class ArchitectureTests {
             }
     }
 
+    // TODO: Remove comment below once obsolete
+    // This is currently not necessary, but done in preparation for splitting
+    // the project into multiple modules.
+    @Test
+    fun `API models are marked as internal or private`() {
+        Konsist.defaultScope()
+            .classesAndInterfaces()
+            .withPackage(Packages.API_MODEL)
+            .assertTrue { apiModel ->
+                apiModel.hasInternalModifier ||
+                        apiModel.hasPrivateModifier
+            }
+    }
+    // endregion
+
+    // region Repository
     @Test
     fun `classes in repository package implement an interface of same name`() {
         Konsist.defaultScope()
@@ -175,7 +192,9 @@ class ArchitectureTests {
                 functionsCorrect && propertiesCorrect
             }
     }
+    // endregion
 
+    // region Datasource
     @Test
     fun `classes in datasource package implement an interface of same name`() {
         Konsist.defaultScope()
@@ -223,5 +242,6 @@ class ArchitectureTests {
                 functionsCorrect && propertiesCorrect
             }
     }
+    // endregion
     // endregion
 }
