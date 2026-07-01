@@ -4,7 +4,6 @@ import christianzoeller.dev.matane.backend.datasource.GreetingDatasource
 import christianzoeller.dev.matane.backend.datasource.GreetingDatasourceImpl
 import christianzoeller.dev.matane.backend.feature.route.greetingRoutes
 import christianzoeller.dev.matane.backend.feature.service.GreetingService
-import christianzoeller.dev.matane.backend.feature.service.GreetingServiceImpl
 import christianzoeller.dev.matane.backend.repository.GreetingRepository
 import christianzoeller.dev.matane.backend.repository.GreetingRepositoryImpl
 import io.ktor.server.application.*
@@ -19,7 +18,7 @@ import io.ktor.server.routing.*
 fun Application.configureGreeting() {
     val datasource: GreetingDatasource = GreetingDatasourceImpl()
     val repository: GreetingRepository = GreetingRepositoryImpl(datasource)
-    val service: GreetingService = GreetingServiceImpl(repository)
+    val service = GreetingService(repository)
 
     routing {
         greetingRoutes(service)
