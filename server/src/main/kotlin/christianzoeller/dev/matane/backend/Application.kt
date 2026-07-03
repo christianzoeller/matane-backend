@@ -1,6 +1,8 @@
 package christianzoeller.dev.matane.backend
 
 import christianzoeller.dev.matane.backend.app.configureGreeting
+import christianzoeller.dev.matane.backend.app.configureKanji
+import christianzoeller.dev.matane.backend.app.configureSerialization
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
@@ -11,5 +13,7 @@ fun main() {
 }
 
 fun Application.module() {
+    configureSerialization()
     configureGreeting()
+    configureKanji()
 }

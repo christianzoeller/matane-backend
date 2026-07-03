@@ -6,6 +6,7 @@ import christianzoeller.dev.matane.backend.repository.KanjiImportRepositoryImpl
 import christianzoeller.dev.matane.backend.repository.KanjiRepository
 import christianzoeller.dev.matane.backend.repository.KanjiRepositoryImpl
 import kotlinx.coroutines.test.runTest
+import java.io.InputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -26,19 +27,7 @@ class KanjiImportTests {
         val kanjiRepository = makeKanjiRepository()
         val kanjiImportRepository = makeKanjiImportRepository()
 
-        val xmlContent = """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <!DOCTYPE kanjidic2 [
-	            <!-- Version 1.6 - April 2008
-                ...
-                -->
-                ...
-                <!ELEMENT nanori (#PCDATA)>
-            	<!-- 
-            	    Japanese readings that are now only associated with names.
-            	    -->
-            ]>
-            <kanjidic2>
+        val characterXmlContent = """
             <!-- Entry for Kanji: 檁 -->
             <character>
             <literal>檁</literal>
@@ -52,8 +41,8 @@ class KanjiImportTests {
             </rmgroup>
             </reading_meaning>
             </character>
-            </kanjidic2>
-        """.trimIndent().byteInputStream()
+        """.trimIndent()
+        val xmlContent = makeKanjidicXmlForCharacterTag(characterXmlContent)
 
         kanjiImportRepository.importFromKanjidic(xmlContent)
         val literal = "檁"
@@ -86,19 +75,7 @@ class KanjiImportTests {
         val kanjiRepository = makeKanjiRepository()
         val kanjiImportRepository = makeKanjiImportRepository()
 
-        val xmlContent = """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <!DOCTYPE kanjidic2 [
-	            <!-- Version 1.6 - April 2008
-                ...
-                -->
-                ...
-                <!ELEMENT nanori (#PCDATA)>
-            	<!-- 
-            	    Japanese readings that are now only associated with names.
-            	    -->
-            ]>
-            <kanjidic2>
+        val characterXmlContent = """
             <!-- Entry for Kanji: 笹 -->
             <character>
             <literal>笹</literal>
@@ -114,8 +91,8 @@ class KanjiImportTests {
             <nanori>じね</nanori>
             </reading_meaning>
             </character>
-            </kanjidic2>
-        """.trimIndent().byteInputStream()
+        """.trimIndent()
+        val xmlContent = makeKanjidicXmlForCharacterTag(characterXmlContent)
 
         kanjiImportRepository.importFromKanjidic(xmlContent)
         val literal = "笹"
@@ -146,4 +123,28 @@ class KanjiImportTests {
         assertEquals(kunyomi, group.kunyomi)
         assertEquals(nanori, kanji.nanori)
     }
+
+    private fun makeKanjidicXmlForCharacterTag(
+        characterXmlContent: String
+    ): InputStream {
+        val xmlContent = kanjidicXmlStart
+            .plus("\n$characterXmlContent")
+            .plus("\n$kanjidicXmlEnd")
+        return xmlContent.byteInputStream()
+    }
 }
+
+private const val kanjidicXmlStart = """<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE kanjidic2 [
+    <!-- Version 1.6 - April 2008
+    ...
+    -->
+    ...
+<!ELEMENT nanori (#PCDATA)>
+	<!-- 
+	Japanese readings that are now only associated with names.
+	-->
+]>
+<kanjidic2>"""
+
+private const val kanjidicXmlEnd = "</kanjidic2>"
