@@ -60,7 +60,7 @@ object Packages {
     /**
      * Contains API models only used by routes and services.
      */
-    const val API_MODEL = "$BASE.feature.api.."
+    const val API_MODEL = "$BASE.feature.model.."
 
     /**
      * Contains configurations, the entry point of the application etc.
