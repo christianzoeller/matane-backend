@@ -99,7 +99,7 @@ class KanjiImportTests {
         val result = kanjiRepository.getKanjiByLiteral(literal)
         val kanji = result.getOrNull()
         val groups = kanji?.groups
-        val group = kanji?.groups?.singleOrNull()
+        val group = groups?.singleOrNull()
 
         val meanings = listOf(
             "bamboo grass",

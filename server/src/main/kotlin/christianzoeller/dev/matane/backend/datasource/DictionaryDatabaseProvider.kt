@@ -5,6 +5,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import christianzoeller.dev.matane.backend.db.DictionaryDatabase
 import christianzoeller.dev.matane.backend.db.Kanji
 import christianzoeller.dev.matane.backend.db.ReadingMeaningGroup
+import christianzoeller.dev.matane.backend.db.WordMeaningGroup
 
 /**
  * Encodes a list of strings as a single newline-separated string. Readings and
@@ -43,6 +44,9 @@ object DictionaryDatabaseProvider {
                 meaningsAdapter = stringListAdapter,
                 onyomiAdapter = stringListAdapter,
                 kunyomiAdapter = stringListAdapter
+            ),
+            wordMeaningGroupAdapter = WordMeaningGroup.Adapter(
+                meaningsAdapter = stringListAdapter
             )
         )
     }

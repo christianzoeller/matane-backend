@@ -1,0 +1,112 @@
+CREATE TABLE word (
+    jmdictSequenceNumber INTEGER NOT NULL PRIMARY KEY
+);
+
+CREATE TABLE wordKanjiElement (
+    wordJmdictSequenceNumber INTEGER NOT NULL,
+    elementIndex INTEGER NOT NULL,
+    word TEXT NOT NULL,
+    PRIMARY KEY (wordJmdictSequenceNumber, elementIndex),
+    FOREIGN KEY (wordJmdictSequenceNumber) REFERENCES word(jmdictSequenceNumber)
+);
+
+CREATE TABLE wordKanjiElementFrequency (
+    wordJmdictSequenceNumber INTEGER NOT NULL,
+    elementIndex INTEGER NOT NULL,
+    frequencyIndex INTEGER NOT NULL,
+    frequencyType TEXT NOT NULL,
+    frequencyGroup INTEGER,
+    PRIMARY KEY (wordJmdictSequenceNumber, elementIndex, frequencyIndex),
+    FOREIGN KEY (wordJmdictSequenceNumber, elementIndex) REFERENCES wordKanjiElement(wordJmdictSequenceNumber, elementIndex)
+);
+
+CREATE TABLE wordReadingElement (
+    wordJmdictSequenceNumber INTEGER NOT NULL,
+    elementIndex INTEGER NOT NULL,
+    reading TEXT NOT NULL,
+    restrictedToKanjiElement TEXT,
+    isIllegalReadingForKanjiElement INTEGER NOT NULL,
+    PRIMARY KEY (wordJmdictSequenceNumber, elementIndex),
+    FOREIGN KEY (wordJmdictSequenceNumber) REFERENCES word(jmdictSequenceNumber)
+);
+
+CREATE TABLE wordReadingElementFrequency (
+    wordJmdictSequenceNumber INTEGER NOT NULL,
+    elementIndex INTEGER NOT NULL,
+    frequencyIndex INTEGER NOT NULL,
+    frequencyType TEXT NOT NULL,
+    frequencyGroup INTEGER,
+    PRIMARY KEY (wordJmdictSequenceNumber, elementIndex, frequencyIndex),
+    FOREIGN KEY (wordJmdictSequenceNumber, elementIndex) REFERENCES wordReadingElement(wordJmdictSequenceNumber, elementIndex)
+);
+
+CREATE TABLE wordMeaningGroup (
+    wordJmdictSequenceNumber INTEGER NOT NULL,
+    groupIndex INTEGER NOT NULL,
+    meanings TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
+    iso639LanguageCode TEXT NOT NULL,
+    fieldName TEXT,
+    restrictedToKanjiElement TEXT,
+    restrictedToReadingElement TEXT,
+    PRIMARY KEY (wordJmdictSequenceNumber, groupIndex),
+    FOREIGN KEY (wordJmdictSequenceNumber) REFERENCES word(jmdictSequenceNumber)
+);
+
+insertWord:
+INSERT INTO word(jmdictSequenceNumber)
+VALUES (?);
+
+insertKanjiElement:
+INSERT INTO wordKanjiElement(wordJmdictSequenceNumber, elementIndex, word)
+VALUES (?, ?, ?);
+
+insertKanjiElementFrequency:
+INSERT INTO wordKanjiElementFrequency(wordJmdictSequenceNumber, elementIndex, frequencyIndex, frequencyType, frequencyGroup)
+VALUES (?, ?, ?, ?, ?);
+
+insertReadingElement:
+INSERT INTO wordReadingElement(wordJmdictSequenceNumber, elementIndex, reading, restrictedToKanjiElement, isIllegalReadingForKanjiElement)
+VALUES (?, ?, ?, ?, ?);
+
+insertReadingElementFrequency:
+INSERT INTO wordReadingElementFrequency(wordJmdictSequenceNumber, elementIndex, frequencyIndex, frequencyType, frequencyGroup)
+VALUES (?, ?, ?, ?, ?);
+
+insertMeaningGroup:
+INSERT INTO wordMeaningGroup(wordJmdictSequenceNumber, groupIndex, meanings, iso639LanguageCode, fieldName, restrictedToKanjiElement, restrictedToReadingElement)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+selectWordByJmdictSequenceNumber:
+SELECT word.jmdictSequenceNumber
+FROM word
+WHERE jmdictSequenceNumber = ?;
+
+selectKanjiElementsByJmdictSequenceNumber:
+SELECT wordKanjiElement.word
+FROM wordKanjiElement
+WHERE wordJmdictSequenceNumber = ?
+ORDER BY elementIndex;
+
+selectKanjiElementFrequencies:
+SELECT wordKanjiElementFrequency.frequencyType, wordKanjiElementFrequency.frequencyGroup
+FROM wordKanjiElementFrequency
+WHERE wordJmdictSequenceNumber = ? AND elementIndex = ?
+ORDER BY frequencyIndex;
+
+selectReadingElementsByJmdictSequenceNumber:
+SELECT wordReadingElement.reading, wordReadingElement.restrictedToKanjiElement, wordReadingElement.isIllegalReadingForKanjiElement
+FROM wordReadingElement
+WHERE wordJmdictSequenceNumber = ?
+ORDER BY elementIndex;
+
+selectReadingElementFrequencies:
+SELECT wordReadingElementFrequency.frequencyType, wordReadingElementFrequency.frequencyGroup
+FROM wordReadingElementFrequency
+WHERE wordJmdictSequenceNumber = ? AND elementIndex = ?
+ORDER BY frequencyIndex;
+
+selectMeaningGroupsByJmdictSequenceNumber:
+SELECT wordMeaningGroup.meanings, wordMeaningGroup.iso639LanguageCode, wordMeaningGroup.fieldName, wordMeaningGroup.restrictedToKanjiElement, wordMeaningGroup.restrictedToReadingElement
+FROM wordMeaningGroup
+WHERE wordJmdictSequenceNumber = ?
+ORDER BY groupIndex;
