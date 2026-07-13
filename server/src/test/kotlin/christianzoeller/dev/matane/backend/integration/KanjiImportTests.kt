@@ -1,16 +1,21 @@
 package christianzoeller.dev.matane.backend.integration
 
+import christianzoeller.dev.matane.backend.model.domain.Kanji
+import christianzoeller.dev.matane.backend.model.domain.KanjiReadingMeaningGroup
 import christianzoeller.dev.matane.backend.model.domain.KanjiSubset
+import christianzoeller.dev.matane.backend.model.domain.KyouikuGrade
 import christianzoeller.dev.matane.backend.repository.KanjiImportRepository
 import christianzoeller.dev.matane.backend.repository.KanjiImportRepositoryImpl
 import christianzoeller.dev.matane.backend.repository.KanjiRepository
 import christianzoeller.dev.matane.backend.repository.KanjiRepositoryImpl
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.MethodSource
 import java.io.InputStream
-import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class KanjiImportTests {
@@ -22,12 +27,107 @@ class KanjiImportTests {
         return KanjiImportRepositoryImpl()
     }
 
-    @Test
-    fun `basic kanji are imported correctly`() = runTest {
+    @ParameterizedTest
+    @MethodSource("getKanjidicAndParsedKanjiPairs")
+    fun `kanji are correctly parsed from KANJIDIC`(
+        characterXmlContent: String,
+        expectedKanji: Kanji
+    ) = runTest {
         val kanjiRepository = makeKanjiRepository()
         val kanjiImportRepository = makeKanjiImportRepository()
 
-        val characterXmlContent = """
+        val xmlContent = makeKanjidicXmlForCharacterTag(characterXmlContent)
+        val parsingResult = kanjiImportRepository.importFromKanjidic(xmlContent)
+        val lookupResult = kanjiRepository.getKanjiByLiteral(expectedKanji.literal)
+        val actualKanji = lookupResult.getOrNull()
+
+        assertTrue(parsingResult.isSuccess)
+        assertTrue(lookupResult.isSuccess)
+        assertNotNull(actualKanji)
+        assertEquals(
+            expected = expectedKanji,
+            actual = actualKanji
+        )
+    }
+
+    @ParameterizedTest
+    @MethodSource("getInvalidKanjidicEntries")
+    fun `invalid KANJIDIC entries are rejected`(
+        characterXmlContent: String,
+        literal: String
+    ) = runTest {
+        val kanjiRepository = makeKanjiRepository()
+        val kanjiImportRepository = makeKanjiImportRepository()
+
+        val xmlContent = makeKanjidicXmlForCharacterTag(characterXmlContent)
+        val parsingResult = kanjiImportRepository.importFromKanjidic(xmlContent)
+        val lookupResult = kanjiRepository.getKanjiByLiteral(literal)
+        val kanji = lookupResult.getOrThrow()
+
+        assertTrue(parsingResult.isFailure)
+        assertTrue(lookupResult.isSuccess)
+        assertNull(kanji)
+    }
+
+    private fun makeKanjidicXmlForCharacterTag(
+        characterXmlContent: String
+    ): InputStream {
+        val xmlContent = kanjidicXmlStart
+            .plus("\n$characterXmlContent")
+            .plus("\n$kanjidicXmlEnd")
+        return xmlContent.byteInputStream()
+    }
+
+    companion object {
+        @JvmStatic
+        private fun getKanjidicAndParsedKanjiPairs(): List<Arguments> {
+            return listOf(
+                Arguments.argumentSet(
+                    "basic kanji",
+                    basicKanjiXmlContent,
+                    basicKanji
+                ),
+                Arguments.argumentSet(
+                    "kanji with nanori",
+                    kanjiWithNanoriXmlContent,
+                    kanjiWithNanori
+                ),
+                Arguments.argumentSet(
+                    "kanji with category",
+                    kanjiWithCategoryXmlContent,
+                    kanjiWithCategory
+                ),
+                Arguments.argumentSet(
+                    "kanji with grade",
+                    kanjiWithGradeXmlContent,
+                    kanjiWithGrade
+                )
+            )
+        }
+
+        @JvmStatic
+        private fun getInvalidKanjidicEntries(): List<Arguments> {
+            return listOf(
+                Arguments.argumentSet(
+                    "invalid XML",
+                    invalidXmlXmlContent,
+                    "形"
+                ),
+                Arguments.argumentSet(
+                    "missing literal",
+                    missingLiteralXmlContent,
+                    "衆"
+                ),
+                Arguments.argumentSet(
+                    "missing reading meaning",
+                    missingReadingMeaningXmlContent,
+                    "無"
+                )
+            )
+        }
+
+        // region Valid input
+        private val basicKanjiXmlContent = """
             <!-- Entry for Kanji: 檁 -->
             <character>
             <literal>檁</literal>
@@ -42,40 +142,25 @@ class KanjiImportTests {
             </reading_meaning>
             </character>
         """.trimIndent()
-        val xmlContent = makeKanjidicXmlForCharacterTag(characterXmlContent)
 
-        kanjiImportRepository.importFromKanjidic(xmlContent)
-        val literal = "檁"
-        val result = kanjiRepository.getKanjiByLiteral(literal)
-        val kanji = result.getOrNull()
-        val groups = kanji?.groups
-        val group = kanji?.groups?.singleOrNull()
-
-        val meanings = listOf(
-            "bole of a tree",
-            "cross-beam",
-            "combing round the hatches of a ship"
+        private val basicKanji = Kanji(
+            literal = "檁",
+            subset = KanjiSubset.Uncategorized,
+            groups = listOf(
+                KanjiReadingMeaningGroup(
+                    meanings = listOf(
+                        "bole of a tree",
+                        "cross-beam",
+                        "combing round the hatches of a ship"
+                    ),
+                    onyomi = listOf("リン"),
+                    kunyomi = listOf("けた")
+                )
+            ),
+            nanori = emptyList()
         )
-        val onyomi = listOf("リン")
-        val kunyomi = listOf("けた")
-        assertTrue(result.isSuccess)
-        assertNotNull(kanji)
-        assertEquals(literal, kanji.literal)
-        assertIs<KanjiSubset.Uncategorized>(kanji.subset)
-        assertNotNull(groups)
-        assertNotNull(group)
-        assertEquals(meanings, group.meanings)
-        assertEquals(onyomi, group.onyomi)
-        assertEquals(kunyomi, group.kunyomi)
-        assertTrue(kanji.nanori.isEmpty())
-    }
 
-    @Test
-    fun `nanori are parsed correctly`() = runTest {
-        val kanjiRepository = makeKanjiRepository()
-        val kanjiImportRepository = makeKanjiImportRepository()
-
-        val characterXmlContent = """
+        private val kanjiWithNanoriXmlContent = """
             <!-- Entry for Kanji: 笹 -->
             <character>
             <literal>笹</literal>
@@ -92,45 +177,190 @@ class KanjiImportTests {
             </reading_meaning>
             </character>
         """.trimIndent()
-        val xmlContent = makeKanjidicXmlForCharacterTag(characterXmlContent)
 
-        kanjiImportRepository.importFromKanjidic(xmlContent)
-        val literal = "笹"
-        val result = kanjiRepository.getKanjiByLiteral(literal)
-        val kanji = result.getOrNull()
-        val groups = kanji?.groups
-        val group = groups?.singleOrNull()
-
-        val meanings = listOf(
-            "bamboo grass",
-            "(kokuji)"
+        private val kanjiWithNanori = Kanji(
+            literal = "笹",
+            subset = KanjiSubset.Uncategorized,
+            groups = listOf(
+                KanjiReadingMeaningGroup(
+                    meanings = listOf(
+                        "bamboo grass",
+                        "(kokuji)"
+                    ),
+                    onyomi = emptyList(),
+                    kunyomi = listOf("ささ")
+                )
+            ),
+            nanori = listOf(
+                "さ",
+                "さき",
+                "しの",
+                "じね"
+            )
         )
-        val kunyomi = listOf("ささ")
-        val nanori = listOf(
-            "さ",
-            "さき",
-            "しの",
-            "じね"
-        )
-        assertTrue(result.isSuccess)
-        assertNotNull(kanji)
-        assertEquals(literal, kanji.literal)
-        assertIs<KanjiSubset.Uncategorized>(kanji.subset)
-        assertNotNull(groups)
-        assertNotNull(group)
-        assertEquals(meanings, group.meanings)
-        assertTrue(group.onyomi.isEmpty())
-        assertEquals(kunyomi, group.kunyomi)
-        assertEquals(nanori, kanji.nanori)
-    }
 
-    private fun makeKanjidicXmlForCharacterTag(
-        characterXmlContent: String
-    ): InputStream {
-        val xmlContent = kanjidicXmlStart
-            .plus("\n$characterXmlContent")
-            .plus("\n$kanjidicXmlEnd")
-        return xmlContent.byteInputStream()
+        private val kanjiWithCategoryXmlContent = """
+            <!-- Entry for Kanji: 帝 -->
+            <character>
+            <literal>帝</literal>
+            <misc>
+            <grade>8</grade>
+            <stroke_count>9</stroke_count>
+            <freq>1276</freq>
+            <jlpt>1</jlpt>
+            </misc>
+            <reading_meaning>
+            <rmgroup>
+            <reading r_type="ja_on">テイ</reading>
+            <reading r_type="ja_kun">みかど</reading>
+            <meaning>sovereign</meaning>
+            <meaning>the emperor</meaning>
+            <meaning>god</meaning>
+            <meaning>creator</meaning>
+            </rmgroup>
+            </reading_meaning>
+            </character>
+        """.trimIndent()
+
+        private val kanjiWithCategory = Kanji(
+            literal = "帝",
+            subset = KanjiSubset.Jouyou,
+            groups = listOf(
+                KanjiReadingMeaningGroup(
+                    meanings = listOf(
+                        "sovereign",
+                        "the emperor",
+                        "god",
+                        "creator"
+                    ),
+                    onyomi = listOf("テイ"),
+                    kunyomi = listOf("みかど")
+                )
+            ),
+            nanori = emptyList()
+        )
+
+        private val kanjiWithGradeXmlContent = """
+            <!-- Entry for Kanji: 好 -->
+            <character>
+            <literal>好</literal>
+            <misc>
+            <grade>4</grade>
+            <stroke_count>6</stroke_count>
+            <freq>423</freq>
+            <jlpt>3</jlpt>
+            </misc>
+            <reading_meaning>
+            <rmgroup>
+            <reading r_type="ja_on">コウ</reading>
+            <reading r_type="ja_kun">この.む</reading>
+            <reading r_type="ja_kun">す.く</reading>
+            <reading r_type="ja_kun">よ.い</reading>
+            <reading r_type="ja_kun">い.い</reading>
+            <meaning>fond</meaning>
+            <meaning>pleasing</meaning>
+            <meaning>like something</meaning>
+            </rmgroup>
+            <nanori>こ</nanori>
+            <nanori>たか</nanori>
+            <nanori>とし</nanori>
+            <nanori>よし</nanori>
+            </reading_meaning>
+            </character>
+        """.trimIndent()
+
+        private val kanjiWithGrade = Kanji(
+            literal = "好",
+            subset = KanjiSubset.Kyouiku(KyouikuGrade(4)),
+            groups = listOf(
+                KanjiReadingMeaningGroup(
+                    meanings = listOf(
+                        "fond",
+                        "pleasing",
+                        "like something"
+                    ),
+                    onyomi = listOf("コウ"),
+                    kunyomi = listOf(
+                        "この.む",
+                        "す.く",
+                        "よ.い",
+                        "い.い"
+                    )
+                )
+            ),
+            nanori = listOf(
+                "こ",
+                "たか",
+                "とし",
+                "よし"
+            )
+        )
+        // endregion
+
+        // region Invalid input
+        private val invalidXmlXmlContent = """
+            <!-- Entry for Kanji: 形 -->
+            <character>
+            <literal>形</literal>
+            <misc>
+            <grade>2</grade>
+            <stroke_count>7</stroke_count>
+            <freq>418
+            <jlpt>2</jlpt>
+            </misc>
+            <reading_meaning>
+            <rmgroup>
+            <reading r_type="ja_on">ケイ</reading>
+            <reading r_type="ja_on">ギョウ</reading>
+            <reading r_type="ja_kun">かた</reading>
+            <reading r_type="ja_kun">-がた</reading>
+            <reading r_type="ja_kun">かたち</reading>
+            <reading r_type="ja_kun">なり</reading>
+            <meaning>shape</meaning>
+            <meaning>form</meaning>
+            <meaning>style</meaning>
+            </rmgroup>
+            <nanori>ち</nanori>
+            </character>
+        """.trimIndent()
+
+        private val missingLiteralXmlContent = """
+            <!-- Entry for Kanji: 衆 -->
+            <character>
+            <misc>
+            <grade>6</grade>
+            <stroke_count>12</stroke_count>
+            <variant var_type="jis212">1-46-79</variant>
+            <freq>450</freq>
+            <jlpt>1</jlpt>
+            </misc>
+            <reading_meaning>
+            <rmgroup>
+            <reading r_type="ja_on">シュウ</reading>
+            <reading r_type="ja_on">シュ</reading>
+            <reading r_type="ja_kun">おお.い</reading>
+            <meaning>masses</meaning>
+            <meaning>great numbers</meaning>
+            <meaning>multitude</meaning>
+            <meaning>populace</meaning>
+            </rmgroup>
+            </reading_meaning>
+            </character>
+        """.trimIndent()
+
+        private val missingReadingMeaningXmlContent = """
+            <!-- Entry for Kanji: 無 -->
+            <character>
+            <literal>無</literal>
+            <misc>
+            <grade>4</grade>
+            <stroke_count>12</stroke_count>
+            <freq>274</freq>
+            <jlpt>2</jlpt>
+            </misc>
+            </character>
+        """.trimIndent()
+        // endregion
     }
 }
 

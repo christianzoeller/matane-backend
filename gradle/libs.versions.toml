@@ -1,6 +1,5 @@
 [versions]
-junit-jupiter = "5.11.4"
-junit-platform = "1.11.4"
+junit-jupiter = "6.1.1"
 konsist = "0.17.3"
 kotlin = "2.4.0"
 kotlinx-coroutines = "1.10.2"
@@ -13,7 +12,7 @@ sqldelight = "2.3.2"
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
 kotlin-test-junit5 = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit5", version.ref = "kotlin" }
 junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junit-jupiter" }
-junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher", version.ref = "junit-platform" }
+junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher", version.ref = "junit-jupiter" }
 logback = { group = "ch.qos.logback", name = "logback-classic", version.ref = "logback" }
 konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
