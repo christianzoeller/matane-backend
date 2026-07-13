@@ -101,6 +101,12 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
 
                 XMLStreamConstants.END_ELEMENT ->
                     if (reader.localName == "character") {
+                        require(literal.isNotBlank()) {
+                            "<character> element is missing a <literal>"
+                        }
+                        require(groups.isNotEmpty()) {
+                            "<character> element '$literal' is missing reading/meaning data"
+                        }
                         return Kanji(
                             literal = literal,
                             subset = subsetFromGrade(grade),

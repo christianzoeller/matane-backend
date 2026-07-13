@@ -1,18 +1,22 @@
 package christianzoeller.dev.matane.backend.integration
 
+import christianzoeller.dev.matane.backend.model.domain.Word
 import christianzoeller.dev.matane.backend.model.domain.WordField
 import christianzoeller.dev.matane.backend.model.domain.WordFrequency
 import christianzoeller.dev.matane.backend.model.domain.WordFrequencyInNewsGroup
+import christianzoeller.dev.matane.backend.model.domain.WordKanjiElement
 import christianzoeller.dev.matane.backend.model.domain.WordMeaningGroup
+import christianzoeller.dev.matane.backend.model.domain.WordReadingElement
 import christianzoeller.dev.matane.backend.repository.VocabularyImportRepository
 import christianzoeller.dev.matane.backend.repository.VocabularyImportRepositoryImpl
 import christianzoeller.dev.matane.backend.repository.VocabularyRepository
 import christianzoeller.dev.matane.backend.repository.VocabularyRepositoryImpl
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.MethodSource
 import java.io.InputStream
-import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -26,13 +30,136 @@ class VocabularyImportTests {
         return VocabularyImportRepositoryImpl()
     }
 
-    // region Kanji elements & readings
-    @Test
-    fun `word with a single reading element is imported correctly`() = runTest {
+    @ParameterizedTest
+    @MethodSource("getJmdictAndParsedWordPairs")
+    fun `words are correctly parsed from JMDICT`(
+        entryXmlContent: String,
+        expectedWord: Word
+    ) = runTest {
         val vocabularyRepository = makeVocabularyRepository()
         val vocabularyImportRepository = makeVocabularyImportRepository()
 
-        val entryXmlContent = """
+        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
+        val parsingResult = vocabularyImportRepository.importFromJmdict(xmlContent)
+        val lookupResult = vocabularyRepository.getWordByJmdictSequenceNumber(
+            jmdictSequenceNumber = expectedWord.jmdictSequenceNumber
+        )
+        val actualWord = lookupResult.getOrNull()
+
+        assertTrue(parsingResult.isSuccess)
+        assertTrue(lookupResult.isSuccess)
+        assertNotNull(actualWord)
+        assertEquals(
+            expected = expectedWord,
+            actual = actualWord
+        )
+    }
+
+    @ParameterizedTest
+    @MethodSource("getInvalidJmdictEntries")
+    fun `invalid JMDICT entries are rejected`(
+        entryXmlContent: String,
+        jmdictSequenceNumber: Long
+    ) = runTest {
+        val vocabularyRepository = makeVocabularyRepository()
+        val vocabularyImportRepository = makeVocabularyImportRepository()
+
+        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
+        val parsingResult = vocabularyImportRepository.importFromJmdict(xmlContent)
+        val lookupResult = vocabularyRepository.getWordByJmdictSequenceNumber(
+            jmdictSequenceNumber = jmdictSequenceNumber
+        )
+        val word = lookupResult.getOrThrow()
+
+        assertTrue(parsingResult.isFailure)
+        assertTrue(lookupResult.isSuccess)
+        assertNull(word)
+    }
+
+    private fun makeJmdictXmlForEntryTag(
+        entryXmlTag: String
+    ): InputStream {
+        val xmlContent = jmdictXmlStart
+            .plus("\n$entryXmlTag")
+            .plus("\n$jmdictXmlEnd")
+        return xmlContent.byteInputStream()
+    }
+
+    companion object {
+        @JvmStatic
+        private fun getJmdictAndParsedWordPairs(): List<Arguments> {
+            return listOf(
+                Arguments.argumentSet(
+                    "word with single reading element",
+                    wordWithSingleReadingElementXmlContent,
+                    wordWithSingleReadingElement
+                ),
+                Arguments.argumentSet(
+                    "word with one kanji and one reading element",
+                    wordWithOneKanjiAndOneReadingElementXmlContent,
+                    wordWithOneKanjiAndOneReadingElement
+                ),
+                Arguments.argumentSet(
+                    "word with multiple kanji elements",
+                    wordWithMultipleKanjiElementsXmlContent,
+                    wordWithMultipleKanjiElements
+                ),
+                Arguments.argumentSet(
+                    "word with multiple kanji and reading elements",
+                    wordWithMultipleKanjiAndReadingElementsXmlContent,
+                    wordWithMultipleKanjiAndReadingElements
+                ),
+                Arguments.argumentSet(
+                    "word with English meanings only",
+                    wordWithEnglishMeaningsOnlyXmlContent,
+                    wordWithEnglishMeaningsOnly
+                ),
+                Arguments.argumentSet(
+                    "word with meanings in several languages",
+                    wordWithMeaningsInSeveralLanguagesXmlContent,
+                    wordWithMeaningsInSeveralLanguages
+                ),
+                Arguments.argumentSet(
+                    "word with field",
+                    wordWithFieldXmlContent,
+                    wordWithField
+                )
+            )
+        }
+
+        @JvmStatic
+        private fun getInvalidJmdictEntries(): List<Arguments> {
+            return listOf(
+                Arguments.argumentSet(
+                    "missing reading element",
+                    missingReadingElementXmlContent,
+                    1317570
+                ),
+                Arguments.argumentSet(
+                    "invalid frequency",
+                    invalidFrequencyXmlContent,
+                    1343080
+                ),
+                Arguments.argumentSet(
+                    "invalid frequency group",
+                    invalidFrequencyGroupXmlContent,
+                    1492570
+                ),
+                Arguments.argumentSet(
+                    "missing meaning group",
+                    missingMeaningGroupXmlContent,
+                    1529610
+                ),
+                Arguments.argumentSet(
+                    "invalid field",
+                    invalidFieldXmlContent,
+                    1476520
+                )
+            )
+        }
+
+        // region Kanji elements & readings
+        private val wordWithSingleReadingElementXmlContent = """
             <entry>
             <ent_seq>1116190</ent_seq>
             <r_ele>
@@ -44,41 +171,30 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        vocabularyImportRepository.importFromJmdict(xmlContent)
-        val jmdictSequenceNumber = 1116190L
-        val result = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = jmdictSequenceNumber
+        private val wordWithSingleReadingElement = Word(
+            jmdictSequenceNumber = 1116190,
+            kanjiElements = emptyList(),
+            readingElements = listOf(
+                WordReadingElement(
+                    reading = "プリン",
+                    frequencies = listOf(WordFrequency.CommonLoanword.FirstGroup),
+                    restrictedToKanjiElement = null,
+                    isIllegalReadingForKanjiElement = false
+                )
+            ),
+            meaningGroups = listOf(
+                WordMeaningGroup(
+                    meanings = listOf("pudding (esp. custard)"),
+                    iso639LanguageCode = "eng",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                )
+            )
         )
 
-        val reading = "プリン"
-        val frequency = WordFrequency.CommonLoanword.FirstGroup
-
-        val word = result.getOrNull()
-        val kanjiElements = word?.kanjiElements
-        val readingElements = word?.readingElements
-        val readingElement = readingElements?.singleOrNull()
-
-        assertTrue(result.isSuccess)
-        assertNotNull(word)
-        assertEquals(jmdictSequenceNumber, word.jmdictSequenceNumber)
-        assertNotNull(kanjiElements)
-        assertTrue(kanjiElements.isEmpty())
-        assertNotNull(readingElements)
-        assertNotNull(readingElement)
-        assertEquals(reading, readingElement.reading)
-        assertEquals(frequency, readingElement.frequencies.single())
-        assertNull(readingElement.restrictedToKanjiElement)
-        assertFalse(readingElement.isIllegalReadingForKanjiElement)
-    }
-
-    @Test
-    fun `word with both one kanji and one reading element is imported correctly`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        val entryXmlContent = """
+        private val wordWithOneKanjiAndOneReadingElementXmlContent = """
             <entry>
             <ent_seq>1546880</ent_seq>
             <k_ele>
@@ -98,48 +214,41 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        vocabularyImportRepository.importFromJmdict(xmlContent)
-        val jmdictSequenceNumber = 1546880L
-        val result = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = jmdictSequenceNumber
+        private val wordWithOneKanjiAndOneReadingElement = Word(
+            jmdictSequenceNumber = 1546880,
+            kanjiElements = listOf(
+                WordKanjiElement(
+                    word = "踊り",
+                    frequencies = listOf(
+                        WordFrequency.TenThousandWordsCollection.FirstGroup,
+                        WordFrequency.News(WordFrequencyInNewsGroup(8))
+                    )
+                )
+            ),
+            readingElements = listOf(
+                WordReadingElement(
+                    reading = "おどり",
+                    frequencies = listOf(
+                        WordFrequency.TenThousandWordsCollection.FirstGroup,
+                        WordFrequency.News(WordFrequencyInNewsGroup(8))
+                    ),
+                    restrictedToKanjiElement = null,
+                    isIllegalReadingForKanjiElement = false
+                )
+            ),
+            meaningGroups = listOf(
+                WordMeaningGroup(
+                    meanings = listOf("dance"),
+                    iso639LanguageCode = "eng",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                )
+            )
         )
 
-        val kanjiWriting = "踊り"
-        val reading = "おどり"
-        val frequencies = listOf(
-            WordFrequency.TenThousandWordsCollection.FirstGroup,
-            WordFrequency.News(WordFrequencyInNewsGroup(8))
-        )
-
-        val word = result.getOrNull()
-        val kanjiElements = word?.kanjiElements
-        val kanjiElement = kanjiElements?.singleOrNull()
-        val readingElements = word?.readingElements
-        val readingElement = readingElements?.singleOrNull()
-
-        assertTrue(result.isSuccess)
-        assertNotNull(word)
-        assertEquals(jmdictSequenceNumber, word.jmdictSequenceNumber)
-        assertNotNull(kanjiElements)
-        assertNotNull(kanjiElement)
-        assertEquals(kanjiWriting, kanjiElement.word)
-        assertEquals(frequencies, kanjiElement.frequencies)
-        assertNotNull(readingElements)
-        assertNotNull(readingElement)
-        assertEquals(reading, readingElement.reading)
-        assertEquals(frequencies, readingElement.frequencies)
-        assertNull(readingElement.restrictedToKanjiElement)
-        assertFalse(readingElement.isIllegalReadingForKanjiElement)
-    }
-
-    @Test
-    fun `word with multiple kanji elements is parsed correctly`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        val entryXmlContent = """
+        private val wordWithMultipleKanjiElementsXmlContent = """
             <entry>
             <ent_seq>1633120</ent_seq>
             <k_ele>
@@ -165,47 +274,47 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        vocabularyImportRepository.importFromJmdict(xmlContent)
-        val jmdictSequenceNumber = 1633120L
-        val result = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = jmdictSequenceNumber
+        private val wordWithMultipleKanjiElements = Word(
+            jmdictSequenceNumber = 1633120,
+            kanjiElements = listOf(
+                WordKanjiElement(
+                    word = "金切り声",
+                    frequencies = emptyList()
+                ),
+                WordKanjiElement(
+                    word = "金きり声",
+                    frequencies = emptyList()
+                ),
+                WordKanjiElement(
+                    word = "かなきり声",
+                    frequencies = emptyList()
+                ),
+                WordKanjiElement(
+                    word = "金切声",
+                    frequencies = emptyList()
+                )
+            ),
+            readingElements = listOf(
+                WordReadingElement(
+                    reading = "かなきりごえ",
+                    frequencies = emptyList(),
+                    restrictedToKanjiElement = null,
+                    isIllegalReadingForKanjiElement = false
+                )
+            ),
+            meaningGroups = listOf(
+                WordMeaningGroup(
+                    meanings = listOf("shrill voice"),
+                    iso639LanguageCode = "eng",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                )
+            )
         )
 
-        val kanjiWritings = listOf(
-            "金切り声",
-            "金きり声",
-            "かなきり声",
-            "金切声"
-        )
-        val reading = "かなきりごえ"
-
-        val word = result.getOrNull()
-        val kanjiElements = word?.kanjiElements
-        val readingElements = word?.readingElements
-        val readingElement = readingElements?.singleOrNull()
-
-        assertTrue(result.isSuccess)
-        assertNotNull(word)
-        assertEquals(jmdictSequenceNumber, word.jmdictSequenceNumber)
-        assertNotNull(kanjiElements)
-        assertEquals(kanjiWritings, kanjiElements.map { it.word })
-        assertTrue(kanjiElements.all { it.frequencies.isEmpty() })
-        assertNotNull(readingElements)
-        assertNotNull(readingElement)
-        assertEquals(reading, readingElement.reading)
-        assertTrue(readingElement.frequencies.isEmpty())
-        assertNull(readingElement.restrictedToKanjiElement)
-        assertFalse(readingElement.isIllegalReadingForKanjiElement)
-    }
-
-    @Test
-    fun `word with multiple kanji elements and readings is parsed correctly`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        val entryXmlContent = """
+        private val wordWithMultipleKanjiAndReadingElementsXmlContent = """
             <entry>
             <ent_seq>1633970</ent_seq>
             <k_ele>
@@ -237,56 +346,61 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        vocabularyImportRepository.importFromJmdict(xmlContent)
-        val jmdictSequenceNumber = 1633970L
-        val result = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = jmdictSequenceNumber
+        private val wordWithMultipleKanjiAndReadingElements = Word(
+            jmdictSequenceNumber = 1633970,
+            kanjiElements = listOf(
+                WordKanjiElement(
+                    word = "鞭",
+                    frequencies = emptyList()
+                ),
+                WordKanjiElement(
+                    word = "笞",
+                    frequencies = emptyList()
+                ),
+                WordKanjiElement(
+                    word = "韃",
+                    frequencies = emptyList()
+                ),
+                WordKanjiElement(
+                    word = "策",
+                    frequencies = emptyList()
+                )
+            ),
+            readingElements = listOf(
+                WordReadingElement(
+                    reading = "むち",
+                    frequencies = emptyList(),
+                    restrictedToKanjiElement = null,
+                    isIllegalReadingForKanjiElement = false
+                ),
+                WordReadingElement(
+                    reading = "ぶち",
+                    frequencies = emptyList(),
+                    restrictedToKanjiElement = "鞭",
+                    isIllegalReadingForKanjiElement = false
+                ),
+                WordReadingElement(
+                    reading = "ムチ",
+                    frequencies = emptyList(),
+                    restrictedToKanjiElement = null,
+                    isIllegalReadingForKanjiElement = true
+                )
+            ),
+            meaningGroups = listOf(
+                WordMeaningGroup(
+                    meanings = listOf("whip"),
+                    iso639LanguageCode = "eng",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                )
+            )
         )
+        // endregion
 
-        val kanjiWritings = listOf(
-            "鞭",
-            "笞",
-            "韃",
-            "策"
-        )
-        val readings = listOf(
-            "むち",
-            "ぶち",
-            "ムチ"
-        )
-
-        val word = result.getOrNull()
-        val kanjiElements = word?.kanjiElements
-        val readingElements = word?.readingElements
-
-        assertTrue(result.isSuccess)
-        assertNotNull(word)
-        assertEquals(jmdictSequenceNumber, word.jmdictSequenceNumber)
-        assertNotNull(kanjiElements)
-        assertEquals(kanjiWritings, kanjiElements.map { it.word })
-        assertTrue(kanjiElements.all { it.frequencies.isEmpty() })
-        assertNotNull(readingElements)
-        assertEquals(readings, readingElements.map { it.reading })
-        assertTrue(readingElements.all { it.frequencies.isEmpty() })
-
-        assertNull(readingElements[0].restrictedToKanjiElement)
-        assertFalse(readingElements[0].isIllegalReadingForKanjiElement)
-        assertEquals("鞭", readingElements[1].restrictedToKanjiElement)
-        assertFalse(readingElements[1].isIllegalReadingForKanjiElement)
-        assertNull(readingElements[2].restrictedToKanjiElement)
-        assertTrue(readingElements[2].isIllegalReadingForKanjiElement)
-    }
-    // endregion
-
-    // region Meanings
-    @Test
-    fun `word with English meanings only is parsed correctly`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        val entryXmlContent = """
+        // region Meanings
+        private val wordWithEnglishMeaningsOnlyXmlContent = """
             <entry>
             <ent_seq>1174420</ent_seq>
             <k_ele>
@@ -306,48 +420,41 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        vocabularyImportRepository.importFromJmdict(xmlContent)
-        val jmdictSequenceNumber = 1174420L
-        val result = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = jmdictSequenceNumber
+        private val wordWithEnglishMeaningsOnly = Word(
+            jmdictSequenceNumber = 1174420,
+            kanjiElements = listOf(
+                WordKanjiElement(
+                    word = "英語",
+                    frequencies = listOf(
+                        WordFrequency.TenThousandWordsCollection.FirstGroup,
+                        WordFrequency.News(WordFrequencyInNewsGroup(2))
+                    )
+                )
+            ),
+            readingElements = listOf(
+                WordReadingElement(
+                    reading = "えいご",
+                    frequencies = listOf(
+                        WordFrequency.TenThousandWordsCollection.FirstGroup,
+                        WordFrequency.News(WordFrequencyInNewsGroup(2))
+                    ),
+                    restrictedToKanjiElement = null,
+                    isIllegalReadingForKanjiElement = false
+                )
+            ),
+            meaningGroups = listOf(
+                WordMeaningGroup(
+                    meanings = listOf("English (language)"),
+                    iso639LanguageCode = "eng",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                )
+            )
         )
 
-        val kanjiWriting = "英語"
-        val reading = "えいご"
-        val frequencies = listOf(
-            WordFrequency.TenThousandWordsCollection.FirstGroup,
-            WordFrequency.News(WordFrequencyInNewsGroup(2))
-        )
-        val meaning = "English (language)"
-        val languageCode = "eng"
-
-        val word = result.getOrNull()
-        val kanjiElements = word?.kanjiElements
-        val kanjiElement = kanjiElements?.singleOrNull()
-        val readingElements = word?.readingElements
-        val readingElement = readingElements?.singleOrNull()
-        val meaningGroups = word?.meaningGroups
-        val meaningGroup = meaningGroups?.singleOrNull()
-
-        assertTrue(result.isSuccess)
-        assertNotNull(word)
-        assertEquals(jmdictSequenceNumber, word.jmdictSequenceNumber)
-        assertEquals(kanjiWriting, kanjiElement?.word)
-        assertEquals(frequencies, kanjiElement?.frequencies)
-        assertEquals(reading, readingElement?.reading)
-        assertEquals(frequencies, readingElement?.frequencies)
-        assertEquals(meaning, meaningGroup?.meanings?.singleOrNull())
-        assertEquals(languageCode, meaningGroup?.iso639LanguageCode)
-    }
-
-    @Test
-    fun `word with meanings in several languages is parsed correctly`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        val entryXmlContent = """
+        private val wordWithMeaningsInSeveralLanguagesXmlContent = """
             <entry>
             <ent_seq>1087980</ent_seq>
             <k_ele>
@@ -391,97 +498,84 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        vocabularyImportRepository.importFromJmdict(xmlContent)
-        val jmdictSequenceNumber = 1087980L
-        val result = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = jmdictSequenceNumber
-        )
-
-        val kanjiWritings = listOf(
-            "ドイツ語",
-            "独逸語",
-            "独乙語",
-        )
-        val reading = "ドイツご"
-        val frequency = WordFrequency.UnlistedCommonWord.FirstGroup
-        val meanings = listOf(
-            WordMeaningGroup(
-                meanings = listOf("German (language)"),
-                iso639LanguageCode = "eng",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
-            ),
-            WordMeaningGroup(
-                meanings = listOf(
-                    "Duits",
-                    "Hoogduits",
-                    "Duitse taal",
-                    "Hoogduitse taal",
-                    "{scheldw.} moffentaal",
+        private val wordWithMeaningsInSeveralLanguages = Word(
+            jmdictSequenceNumber = 1087980,
+            kanjiElements = listOf(
+                WordKanjiElement(
+                    word = "ドイツ語",
+                    frequencies = listOf(WordFrequency.UnlistedCommonWord.FirstGroup)
                 ),
-                iso639LanguageCode = "dut",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
+                WordKanjiElement(
+                    word = "独逸語",
+                    frequencies = emptyList()
+                ),
+                WordKanjiElement(
+                    word = "独乙語",
+                    frequencies = emptyList()
+                )
             ),
-            WordMeaningGroup(
-                meanings = listOf("Deutsch"),
-                iso639LanguageCode = "ger",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
+            readingElements = listOf(
+                WordReadingElement(
+                    reading = "ドイツご",
+                    frequencies = listOf(WordFrequency.UnlistedCommonWord.FirstGroup),
+                    restrictedToKanjiElement = null,
+                    isIllegalReadingForKanjiElement = false
+                )
             ),
-            WordMeaningGroup(
-                meanings = listOf("немецкий язык"),
-                iso639LanguageCode = "rus",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
-            ),
-            WordMeaningGroup(
-                meanings = listOf("Alemán (idioma)"),
-                iso639LanguageCode = "spa",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
-            ),
-            WordMeaningGroup(
-                meanings = listOf("tyska"),
-                iso639LanguageCode = "swe",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
+            meaningGroups = listOf(
+                WordMeaningGroup(
+                    meanings = listOf("German (language)"),
+                    iso639LanguageCode = "eng",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                ),
+                WordMeaningGroup(
+                    meanings = listOf(
+                        "Duits",
+                        "Hoogduits",
+                        "Duitse taal",
+                        "Hoogduitse taal",
+                        "{scheldw.} moffentaal"
+                    ),
+                    iso639LanguageCode = "dut",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                ),
+                WordMeaningGroup(
+                    meanings = listOf("Deutsch"),
+                    iso639LanguageCode = "ger",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                ),
+                WordMeaningGroup(
+                    meanings = listOf("немецкий язык"),
+                    iso639LanguageCode = "rus",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                ),
+                WordMeaningGroup(
+                    meanings = listOf("Alemán (idioma)"),
+                    iso639LanguageCode = "spa",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                ),
+                WordMeaningGroup(
+                    meanings = listOf("tyska"),
+                    iso639LanguageCode = "swe",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                )
             )
         )
 
-        val word = result.getOrNull()
-        val kanjiElements = word?.kanjiElements
-        val readingElements = word?.readingElements
-        val readingElement = readingElements?.singleOrNull()
-        val meaningGroups = word?.meaningGroups
-
-        assertTrue(result.isSuccess)
-        assertNotNull(word)
-        assertEquals(jmdictSequenceNumber, word.jmdictSequenceNumber)
-        assertNotNull(kanjiElements)
-        assertEquals(kanjiWritings, kanjiElements.map { it.word })
-        assertEquals(frequency, kanjiElements[0].frequencies.single())
-        assertTrue(kanjiElements[1].frequencies.isEmpty())
-        assertTrue(kanjiElements[2].frequencies.isEmpty())
-        assertEquals(reading, readingElement?.reading)
-        assertEquals(frequency, readingElement?.frequencies?.single())
-        assertEquals(meanings, meaningGroups)
-    }
-
-    @Test
-    fun `word with field is parsed correctly`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        val entryXmlContent = """
+        private val wordWithFieldXmlContent = """
             <entry>
             <ent_seq>1094490</ent_seq>
             <r_ele>
@@ -520,108 +614,92 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        vocabularyImportRepository.importFromJmdict(xmlContent)
-        val jmdictSequenceNumber = 1094490L
-        val result = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = jmdictSequenceNumber
-        )
-
-        val readings = listOf(
-            "ハードウェア",
-            "ハードウエア"
-        )
-        val frequency = WordFrequency.TenThousandWordsCollection.FirstGroup
-        val meanings = listOf(
-            WordMeaningGroup(
-                meanings = listOf("hardware"),
-                iso639LanguageCode = "eng",
-                field = WordField.Computing,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
-            ),
-            WordMeaningGroup(
-                meanings = listOf(
-                    "{comp.} hardware",
-                    "apparatuur"
+        private val wordWithField = Word(
+            jmdictSequenceNumber = 1094490,
+            kanjiElements = emptyList(),
+            readingElements = listOf(
+                WordReadingElement(
+                    reading = "ハードウェア",
+                    frequencies = listOf(WordFrequency.TenThousandWordsCollection.FirstGroup),
+                    restrictedToKanjiElement = null,
+                    isIllegalReadingForKanjiElement = false
                 ),
-                iso639LanguageCode = "dut",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
+                WordReadingElement(
+                    reading = "ハードウエア",
+                    frequencies = emptyList(),
+                    restrictedToKanjiElement = null,
+                    isIllegalReadingForKanjiElement = false
+                )
             ),
-            WordMeaningGroup(
-                meanings = listOf("ijzerwaren"),
-                iso639LanguageCode = "dut",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
-            ),
-            WordMeaningGroup(
-                meanings = listOf(
-                    "hardware",
-                    "matériel informatique"
+            meaningGroups = listOf(
+                WordMeaningGroup(
+                    meanings = listOf("hardware"),
+                    iso639LanguageCode = "eng",
+                    field = WordField.Computing,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
                 ),
-                iso639LanguageCode = "fre",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
-            ),
-            WordMeaningGroup(
-                meanings = listOf(
-                    "Hardware (die technisch-physikalischen Teile einer Datenverarbeitungsanlage)",
-                    "Hardware"
+                WordMeaningGroup(
+                    meanings = listOf(
+                        "{comp.} hardware",
+                        "apparatuur"
+                    ),
+                    iso639LanguageCode = "dut",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
                 ),
-                iso639LanguageCode = "ger",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
-            ),
-            WordMeaningGroup(
-                meanings = listOf(
-                    "računalniška strojna oprema",
-                    "računalniški hardware"
+                WordMeaningGroup(
+                    meanings = listOf("ijzerwaren"),
+                    iso639LanguageCode = "dut",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
                 ),
-                iso639LanguageCode = "slv",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
-            ),
-            WordMeaningGroup(
-                meanings = listOf("tlapalería"),
-                iso639LanguageCode = "spa",
-                field = null,
-                restrictedToKanjiElement = null,
-                restrictedToReadingElement = null
+                WordMeaningGroup(
+                    meanings = listOf(
+                        "hardware",
+                        "matériel informatique"
+                    ),
+                    iso639LanguageCode = "fre",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                ),
+                WordMeaningGroup(
+                    meanings = listOf(
+                        "Hardware (die technisch-physikalischen Teile einer Datenverarbeitungsanlage)",
+                        "Hardware"
+                    ),
+                    iso639LanguageCode = "ger",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                ),
+                WordMeaningGroup(
+                    meanings = listOf(
+                        "računalniška strojna oprema",
+                        "računalniški hardware"
+                    ),
+                    iso639LanguageCode = "slv",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                ),
+                WordMeaningGroup(
+                    meanings = listOf("tlapalería"),
+                    iso639LanguageCode = "spa",
+                    field = null,
+                    restrictedToKanjiElement = null,
+                    restrictedToReadingElement = null
+                )
             )
         )
+        // endregion
 
-        val word = result.getOrNull()
-        val kanjiElements = word?.kanjiElements
-        val readingElements = word?.readingElements
-        val meaningGroups = word?.meaningGroups
-
-        assertTrue(result.isSuccess)
-        assertNotNull(word)
-        assertEquals(jmdictSequenceNumber, word.jmdictSequenceNumber)
-        assertNotNull(kanjiElements)
-        assertTrue(kanjiElements.isEmpty())
-        assertNotNull(readingElements)
-        assertEquals(readings, readingElements.map { it.reading })
-        assertEquals(frequency, readingElements.first().frequencies.single())
-        assertTrue(readingElements.last().frequencies.isEmpty())
-        assertEquals(meanings, meaningGroups)
-    }
-    // endregion
-
-    // region Invalid data
-    @Test
-    fun `parsing a word without a reading element fails`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        val entryXmlContent = """
+        // region Invalid data
+        private val missingReadingElementXmlContent = """
             <entry>
             <ent_seq>1317570</ent_seq>
             <k_ele>
@@ -634,25 +712,8 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        val parsingResult = vocabularyImportRepository.importFromJmdict(xmlContent)
-        val lookupResult = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = 1317570
-        )
-
-        assertTrue(parsingResult.isFailure)
-        assertTrue(lookupResult.isSuccess)
-        assertNull(lookupResult.getOrThrow())
-    }
-
-    @Test
-    fun `parsing a word with an invalid frequency fails`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        // There is no "ichi3" frequency
-        val entryXmlContent = """
+        private val invalidFrequencyXmlContent = """
             <entry>
             <ent_seq>1343080</ent_seq>
             <k_ele>
@@ -675,25 +736,8 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        val parsingResult = vocabularyImportRepository.importFromJmdict(xmlContent)
-        val lookupResult = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = 1343080
-        )
-
-        assertTrue(parsingResult.isFailure)
-        assertTrue(lookupResult.isSuccess)
-        assertNull(lookupResult.getOrThrow())
-    }
-
-    @Test
-    fun `parsing a word with an invalid frequency group fails`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        // There are no 50 groups within the wordfreq document
-        val entryXmlContent = """
+        private val invalidFrequencyGroupXmlContent = """
             <entry>
             <ent_seq>1492570</ent_seq>
             <k_ele>
@@ -713,24 +757,8 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        val parsingResult = vocabularyImportRepository.importFromJmdict(xmlContent)
-        val lookupResult = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = 1492570
-        )
-
-        assertTrue(parsingResult.isFailure)
-        assertTrue(lookupResult.isSuccess)
-        assertNull(lookupResult.getOrThrow())
-    }
-
-    @Test
-    fun `parsing a word without a meaning group fails`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        val entryXmlContent = """
+        private val missingMeaningGroupXmlContent = """
             <entry>
             <ent_seq>1529610</ent_seq>
             <k_ele>
@@ -747,25 +775,8 @@ class VocabularyImportTests {
             </r_ele>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
 
-        val parsingResult = vocabularyImportRepository.importFromJmdict(xmlContent)
-        val lookupResult = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = 1529610
-        )
-
-        assertTrue(parsingResult.isFailure)
-        assertTrue(lookupResult.isSuccess)
-        assertNull(lookupResult.getOrThrow())
-    }
-
-    @Test
-    fun `parsing a word with an invalid field fails`() = runTest {
-        val vocabularyRepository = makeVocabularyRepository()
-        val vocabularyImportRepository = makeVocabularyImportRepository()
-
-        // The correct field name is not "agriculture" but "agric"
-        val entryXmlContent = """
+        private val invalidFieldXmlContent = """
             <entry>
             <ent_seq>1476520</ent_seq>
             <k_ele>
@@ -793,26 +804,7 @@ class VocabularyImportTests {
             </sense>
             </entry>
         """.trimIndent()
-        val xmlContent = makeJmdictXmlForEntryTag(entryXmlContent)
-
-        val parsingResult = vocabularyImportRepository.importFromJmdict(xmlContent)
-        val lookupResult = vocabularyRepository.getWordByJmdictSequenceNumber(
-            jmdictSequenceNumber = 1476520
-        )
-
-        assertTrue(parsingResult.isFailure)
-        assertTrue(lookupResult.isSuccess)
-        assertNull(lookupResult.getOrThrow())
-    }
-    // endregion
-
-    private fun makeJmdictXmlForEntryTag(
-        entryXmlTag: String
-    ): InputStream {
-        val xmlContent = jmdictXmlStart
-            .plus("\n$entryXmlTag")
-            .plus("\n$jmdictXmlEnd")
-        return xmlContent.byteInputStream()
+        // endregion
     }
 }
 

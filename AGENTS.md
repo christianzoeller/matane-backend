@@ -56,6 +56,9 @@ These tests also define a set of implementation guidelines.
 - Acceptance tests
   (found in `server/src/test/kotlin/christianzoeller/dev/matane/backend/acceptance`)
   are only written by humans.
+- Integration tests
+  (found in `server/src/test/kotlin/christianzoeller/dev/matane/backend/integration`)
+  are only written by humans.
 - Committing must be explicitly approved by a human.
 - Use comments and doc comments only when explaining **why** some code is
   needed. Comments should not rephrase what the code expresses.
