@@ -1,6 +1,7 @@
 package christianzoeller.dev.matane.backend.datasource
 
 import christianzoeller.dev.matane.backend.model.domain.Kanji
+import christianzoeller.dev.matane.backend.model.domain.KanjiMeaning
 import christianzoeller.dev.matane.backend.model.domain.KanjiReadingMeaningGroup
 import christianzoeller.dev.matane.backend.model.domain.KanjiSubset
 import christianzoeller.dev.matane.backend.model.domain.KyouikuGrade
@@ -121,7 +122,7 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
     }
 
     private fun parseReadingMeaningGroup(reader: XMLStreamReader): KanjiReadingMeaningGroup {
-        val meanings = mutableListOf<String>()
+        val meanings = mutableListOf<KanjiMeaning>()
         val onyomi = mutableListOf<String>()
         val kunyomi = mutableListOf<String>()
 
@@ -139,9 +140,11 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
 
                     "meaning" -> {
                         // Meanings without an m_lang attribute are English.
-                        val language = reader.getAttributeValue(null, "m_lang")
+                        val language = reader.getAttributeValue(null, "m_lang") ?: "en"
                         val meaning = reader.elementText
-                        if (language == null) meanings.add(meaning)
+                        meanings.add(
+                            KanjiMeaning(meaning = meaning, iso639LanguageCode = language)
+                        )
                     }
                 }
 

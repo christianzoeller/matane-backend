@@ -9,7 +9,7 @@ CREATE TABLE kanji (
 CREATE TABLE readingMeaningGroup (
     kanjiLiteral TEXT NOT NULL,
     groupIndex INTEGER NOT NULL,
-    meanings TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
+    meanings TEXT AS kotlin.collections.List<christianzoeller.dev.matane.backend.model.domain.KanjiMeaning> NOT NULL,
     onyomi TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
     kunyomi TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
     PRIMARY KEY (kanjiLiteral, groupIndex),
