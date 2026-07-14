@@ -1,6 +1,7 @@
 package christianzoeller.dev.matane.backend.integration
 
 import christianzoeller.dev.matane.backend.model.domain.Kanji
+import christianzoeller.dev.matane.backend.model.domain.KanjiMeaning
 import christianzoeller.dev.matane.backend.model.domain.KanjiReadingMeaningGroup
 import christianzoeller.dev.matane.backend.model.domain.KanjiSubset
 import christianzoeller.dev.matane.backend.model.domain.KyouikuGrade
@@ -101,6 +102,11 @@ class KanjiImportTests {
                     "kanji with grade",
                     kanjiWithGradeXmlContent,
                     kanjiWithGrade
+                ),
+                Arguments.argumentSet(
+                    "kanji with meanings in multiple languages",
+                    kanjiWithMeaningsInMultipleLanguagesXmlContent,
+                    kanjiWithMeaningsInMultipleLanguages
                 )
             )
         }
@@ -149,9 +155,18 @@ class KanjiImportTests {
             groups = listOf(
                 KanjiReadingMeaningGroup(
                     meanings = listOf(
-                        "bole of a tree",
-                        "cross-beam",
-                        "combing round the hatches of a ship"
+                        KanjiMeaning(
+                            meaning = "bole of a tree",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "cross-beam",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "combing round the hatches of a ship",
+                            iso639LanguageCode = "en"
+                        )
                     ),
                     onyomi = listOf("リン"),
                     kunyomi = listOf("けた")
@@ -184,8 +199,14 @@ class KanjiImportTests {
             groups = listOf(
                 KanjiReadingMeaningGroup(
                     meanings = listOf(
-                        "bamboo grass",
-                        "(kokuji)"
+                        KanjiMeaning(
+                            meaning = "bamboo grass",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "(kokuji)",
+                            iso639LanguageCode = "en"
+                        )
                     ),
                     onyomi = emptyList(),
                     kunyomi = listOf("ささ")
@@ -228,10 +249,22 @@ class KanjiImportTests {
             groups = listOf(
                 KanjiReadingMeaningGroup(
                     meanings = listOf(
-                        "sovereign",
-                        "the emperor",
-                        "god",
-                        "creator"
+                        KanjiMeaning(
+                            meaning = "sovereign",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "the emperor",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "god",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "creator",
+                            iso639LanguageCode = "en"
+                        )
                     ),
                     onyomi = listOf("テイ"),
                     kunyomi = listOf("みかど")
@@ -275,9 +308,18 @@ class KanjiImportTests {
             groups = listOf(
                 KanjiReadingMeaningGroup(
                     meanings = listOf(
-                        "fond",
-                        "pleasing",
-                        "like something"
+                        KanjiMeaning(
+                            meaning = "fond",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "pleasing",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "like something",
+                            iso639LanguageCode = "en"
+                        )
                     ),
                     onyomi = listOf("コウ"),
                     kunyomi = listOf(
@@ -294,6 +336,69 @@ class KanjiImportTests {
                 "とし",
                 "よし"
             )
+        )
+        // endregion
+
+        // region Multiple languages
+        private val kanjiWithMeaningsInMultipleLanguagesXmlContent = """
+            <!-- Entry for Kanji: 髪 -->
+            <character>
+            <literal>髪</literal>
+            <misc>
+            <grade>8</grade>
+            <stroke_count>14</stroke_count>
+            <variant var_type="jis208">1-81-91</variant>
+            <freq>1474</freq>
+            <jlpt>2</jlpt>
+            </misc>
+            <reading_meaning>
+            <rmgroup>
+            <reading r_type="ja_on">ハツ</reading>
+            <reading r_type="ja_kun">かみ</reading>
+            <meaning>hair of the head</meaning>
+            <meaning m_lang="fr">cheveux</meaning>
+            <meaning m_lang="es">pelo</meaning>
+            <meaning m_lang="es">cabello</meaning>
+            <meaning m_lang="pt">cabelo da cabeça</meaning>
+            </rmgroup>
+            <nanori>がた</nanori>
+            <nanori>ひげ</nanori>
+            </reading_meaning>
+            </character>
+        """.trimIndent()
+
+        private val kanjiWithMeaningsInMultipleLanguages = Kanji(
+            literal = "髪",
+            subset = KanjiSubset.Jouyou,
+            groups = listOf(
+                KanjiReadingMeaningGroup(
+                    meanings = listOf(
+                        KanjiMeaning(
+                            meaning = "hair of the head",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "cheveux",
+                            iso639LanguageCode = "fr"
+                        ),
+                        KanjiMeaning(
+                            meaning = "pelo",
+                            iso639LanguageCode = "es"
+                        ),
+                        KanjiMeaning(
+                            meaning = "cabello",
+                            iso639LanguageCode = "es"
+                        ),
+                        KanjiMeaning(
+                            meaning = "cabelo da cabeça",
+                            iso639LanguageCode = "pt"
+                        ),
+                    ),
+                    onyomi = listOf("ハツ"),
+                    kunyomi = listOf("かみ")
+                )
+            ),
+            nanori = listOf("がた", "ひげ")
         )
         // endregion
 

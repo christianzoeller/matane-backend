@@ -6,6 +6,7 @@ import christianzoeller.dev.matane.backend.db.DictionaryDatabase
 import christianzoeller.dev.matane.backend.db.Kanji
 import christianzoeller.dev.matane.backend.db.ReadingMeaningGroup
 import christianzoeller.dev.matane.backend.db.WordMeaningGroup
+import christianzoeller.dev.matane.backend.model.domain.KanjiMeaning
 
 /**
  * Encodes a list of strings as a single newline-separated string. Readings and
@@ -16,6 +17,26 @@ private val stringListAdapter = object : ColumnAdapter<List<String>, String> {
         if (databaseValue.isEmpty()) emptyList() else databaseValue.split("\n")
 
     override fun encode(value: List<String>): String = value.joinToString("\n")
+}
+
+/**
+ * Encodes a list of kanji meanings as a newline-separated string, with each
+ * entry storing its language code and text separated by a tab. Meanings never
+ * contain newlines or tabs, so this round-trips losslessly.
+ */
+private val kanjiMeaningListAdapter = object : ColumnAdapter<List<KanjiMeaning>, String> {
+    override fun decode(databaseValue: String): List<KanjiMeaning> =
+        if (databaseValue.isEmpty()) {
+            emptyList()
+        } else {
+            databaseValue.split("\n").map { entry ->
+                val (languageCode, meaning) = entry.split("\t", limit = 2)
+                KanjiMeaning(meaning = meaning, iso639LanguageCode = languageCode)
+            }
+        }
+
+    override fun encode(value: List<KanjiMeaning>): String =
+        value.joinToString("\n") { "${it.iso639LanguageCode}\t${it.meaning}" }
 }
 
 /**
@@ -41,7 +62,7 @@ object DictionaryDatabaseProvider {
                 nanoriAdapter = stringListAdapter
             ),
             readingMeaningGroupAdapter = ReadingMeaningGroup.Adapter(
-                meaningsAdapter = stringListAdapter,
+                meaningsAdapter = kanjiMeaningListAdapter,
                 onyomiAdapter = stringListAdapter,
                 kunyomiAdapter = stringListAdapter
             ),

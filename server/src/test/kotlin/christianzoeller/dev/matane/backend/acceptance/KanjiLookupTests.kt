@@ -2,6 +2,7 @@ package christianzoeller.dev.matane.backend.acceptance
 
 import christianzoeller.dev.matane.backend.feature.model.KanjiResponse
 import christianzoeller.dev.matane.backend.feature.serializer.KanjiReadingMeaningGroupSerializer
+import christianzoeller.dev.matane.backend.model.domain.KanjiMeaning
 import christianzoeller.dev.matane.backend.model.domain.KanjiReadingMeaningGroup
 import christianzoeller.dev.matane.backend.module
 import io.ktor.client.HttpClient
@@ -54,7 +55,44 @@ class KanjiLookupTests {
             taughtInGrade = 2,
             groups = listOf(
                 KanjiReadingMeaningGroup(
-                    meanings = listOf("sea", "ocean"),
+                    meanings = listOf(
+                        KanjiMeaning(
+                            meaning = "sea",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "ocean",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "mer",
+                            iso639LanguageCode = "fr"
+                        ),
+                        KanjiMeaning(
+                            meaning = "océan",
+                            iso639LanguageCode = "fr"
+                        ),
+                        KanjiMeaning(
+                            meaning = "mar",
+                            iso639LanguageCode = "es"
+                        ),
+                        KanjiMeaning(
+                            meaning = "océano",
+                            iso639LanguageCode = "es"
+                        ),
+                        KanjiMeaning(
+                            meaning = "playa",
+                            iso639LanguageCode = "es"
+                        ),
+                        KanjiMeaning(
+                            meaning = "oceano",
+                            iso639LanguageCode = "pt"
+                        ),
+                        KanjiMeaning(
+                            meaning = "mar",
+                            iso639LanguageCode = "pt"
+                        )
+                    ),
                     onyomi = listOf("カイ"),
                     kunyomi = listOf("うみ")
                 )

@@ -1,7 +1,7 @@
 package christianzoeller.dev.matane.backend.model.domain
 
 data class KanjiReadingMeaningGroup(
-    val meanings: List<String>,
+    val meanings: List<KanjiMeaning>,
     val onyomi: List<String>,
     val kunyomi: List<String>
 ) {

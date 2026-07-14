@@ -15,7 +15,25 @@ private data class WordMeaningGroupSurrogate(
     val field: String?,
     val restrictedToKanjiElement: String?,
     val restrictedToReadingElement: String?
-)
+) {
+    constructor(wordMeaningGroup: WordMeaningGroup) : this(
+        meanings = wordMeaningGroup.meanings,
+        iso639LanguageCode = wordMeaningGroup.iso639LanguageCode,
+        field = wordMeaningGroup.field?.name?.lowercase(),
+        restrictedToKanjiElement = wordMeaningGroup.restrictedToKanjiElement,
+        restrictedToReadingElement = wordMeaningGroup.restrictedToReadingElement
+    )
+
+    fun toWordMeaningGroup(): WordMeaningGroup {
+        return WordMeaningGroup(
+            meanings = meanings,
+            iso639LanguageCode = iso639LanguageCode,
+            field = WordField.entries.find { it.name.lowercase() == field },
+            restrictedToKanjiElement = restrictedToKanjiElement,
+            restrictedToReadingElement = restrictedToReadingElement
+        )
+    }
+}
 
 object WordMeaningGroupSerializer : KSerializer<WordMeaningGroup> {
     override val descriptor: SerialDescriptor = WordMeaningGroupSurrogate
@@ -23,13 +41,7 @@ object WordMeaningGroupSerializer : KSerializer<WordMeaningGroup> {
         .descriptor
 
     override fun serialize(encoder: Encoder, value: WordMeaningGroup) {
-        val surrogate = WordMeaningGroupSurrogate(
-            meanings = value.meanings,
-            iso639LanguageCode = value.iso639LanguageCode,
-            field = value.field?.name?.lowercase(),
-            restrictedToKanjiElement = value.restrictedToKanjiElement,
-            restrictedToReadingElement = value.restrictedToReadingElement
-        )
+        val surrogate = WordMeaningGroupSurrogate(value)
 
         encoder.encodeSerializableValue(
             serializer = WordMeaningGroupSurrogate.serializer(),
@@ -42,12 +54,6 @@ object WordMeaningGroupSerializer : KSerializer<WordMeaningGroup> {
             deserializer = WordMeaningGroupSurrogate.serializer()
         )
 
-        return WordMeaningGroup(
-            meanings = surrogate.meanings,
-            iso639LanguageCode = surrogate.iso639LanguageCode,
-            field = WordField.entries.find { it.name.lowercase() == surrogate.field },
-            restrictedToKanjiElement = surrogate.restrictedToKanjiElement,
-            restrictedToReadingElement = surrogate.restrictedToReadingElement
-        )
+        return surrogate.toWordMeaningGroup()
     }
 }
