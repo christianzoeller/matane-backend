@@ -170,7 +170,7 @@ class VocabularyImportDatasourceImpl : VocabularyImportDatasource {
                     "gloss" -> {
                         languageCode = reader.getAttributeValue(XML_NAMESPACE, "lang")
                             ?: DEFAULT_GLOSS_LANGUAGE
-                        meanings.add(reader.elementText)
+                        meanings.add(reader.elementText.trim())
                     }
 
                     "field" -> field = parseField(reader)

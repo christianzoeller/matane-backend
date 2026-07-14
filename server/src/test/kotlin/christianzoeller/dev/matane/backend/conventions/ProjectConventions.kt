@@ -100,4 +100,7 @@ object NamingConventions {
     const val DATASOURCE_IMPL_SUFFIX = "DatasourceImpl"
     const val API_MODEL_REQUEST_SUFFIX = "Request"
     const val API_MODEL_RESPONSE_SUFFIX = "Response"
+
+    // TODO this is up for debate
+    const val API_MODEL_CONTAINED_TYPE_SUFFIX = "Model"
 }

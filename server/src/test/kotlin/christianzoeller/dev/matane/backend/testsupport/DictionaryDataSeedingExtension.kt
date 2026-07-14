@@ -1,6 +1,8 @@
 package christianzoeller.dev.matane.backend.testsupport
 
 import christianzoeller.dev.matane.backend.repository.KanjiImportRepositoryImpl
+import christianzoeller.dev.matane.backend.repository.VocabularyImportRepositoryImpl
+import christianzoeller.dev.matane.backend.testsupport.DictionaryDataSeedingExtension.Companion.seeded
 import org.junit.jupiter.api.extension.BeforeAllCallback
 import org.junit.jupiter.api.extension.ExtensionContext
 
@@ -22,16 +24,25 @@ class DictionaryDataSeedingExtension : BeforeAllCallback {
     }
 
     private companion object {
-        private const val SEED_RESOURCE = "/fixtures/kanjidic-seed.xml"
+        private const val JMDICT_SEED_RESOURCE = "/fixtures/jmdict-seed.xml"
+        private const val KANJIDIC_SEED_RESOURCE = "/fixtures/kanjidic-seed.xml"
 
         val seeded: Unit by lazy { seed() }
 
         private fun seed() {
-            val xml = DictionaryDataSeedingExtension::class.java
-                .getResourceAsStream(SEED_RESOURCE)
-                ?: error("Missing seed fixture on the test classpath: $SEED_RESOURCE")
+            val jmdictXml = DictionaryDataSeedingExtension::class.java
+                .getResourceAsStream(JMDICT_SEED_RESOURCE)
+                ?: error("Missing seed fixture on the test classpath: $JMDICT_SEED_RESOURCE")
 
-            xml.use { stream ->
+            val kanjidicXml = DictionaryDataSeedingExtension::class.java
+                .getResourceAsStream(KANJIDIC_SEED_RESOURCE)
+                ?: error("Missing seed fixture on the test classpath: $KANJIDIC_SEED_RESOURCE")
+
+            jmdictXml.use { stream ->
+                VocabularyImportRepositoryImpl().importFromJmdict(stream).getOrThrow()
+            }
+
+            kanjidicXml.use { stream ->
                 KanjiImportRepositoryImpl().importFromKanjidic(stream).getOrThrow()
             }
         }

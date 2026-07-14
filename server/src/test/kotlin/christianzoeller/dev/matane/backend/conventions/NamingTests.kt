@@ -54,7 +54,8 @@ class NamingTests {
             .withPackage(Packages.API_MODEL)
             .assertTrue {
                 it.name.endsWith(NamingConventions.API_MODEL_REQUEST_SUFFIX) ||
-                        it.name.endsWith(NamingConventions.API_MODEL_RESPONSE_SUFFIX)
+                        it.name.endsWith(NamingConventions.API_MODEL_RESPONSE_SUFFIX) ||
+                        it.name.endsWith(NamingConventions.API_MODEL_CONTAINED_TYPE_SUFFIX)
             }
     }
 }
