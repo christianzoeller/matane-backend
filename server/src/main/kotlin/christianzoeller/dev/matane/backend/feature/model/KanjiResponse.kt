@@ -7,10 +7,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data class KanjiResponse(
     val literal: String,
-    val taughtInGrade: Int?,
-    val isJouyou: Boolean,
-    val isJinmeiyou: Boolean,
-    val isJouyouVariant: Boolean,
+    val taughtInGrade: Int? = null,
+    val isJouyou: Boolean = false,
+    val isJinmeiyou: Boolean = false,
+    val isJouyouVariant: Boolean = false,
     val groups: List<@Contextual KanjiReadingMeaningGroup>,
-    val nanori: List<String>
+    val nanori: List<String>? = null
 )

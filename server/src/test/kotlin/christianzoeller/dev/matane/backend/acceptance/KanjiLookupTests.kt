@@ -49,29 +49,23 @@ class KanjiLookupTests {
         // Then: The information on the kanji "海" is returned
         assertEquals(HttpStatusCode.OK, response.status)
 
-        val kanji = response.body<KanjiResponse>()
-        assertEquals("海", kanji.literal)
-        assertEquals(2, kanji.taughtInGrade)
-        assertEquals(false, kanji.isJouyou)
-        assertEquals(false, kanji.isJinmeiyou)
-        assertEquals(false, kanji.isJouyouVariant)
-        assertEquals(
-            expected = listOf(
+        val expectedKanji = KanjiResponse(
+            literal = "海",
+            taughtInGrade = 2,
+            groups = listOf(
                 KanjiReadingMeaningGroup(
                     meanings = listOf("sea", "ocean"),
                     onyomi = listOf("カイ"),
                     kunyomi = listOf("うみ")
                 )
             ),
-            actual = kanji.groups
-        )
-        assertEquals(
-            expected = listOf(
+            nanori = listOf(
                 "あ", "あま", "うな", "うん", "え", "か", "た", "ひろ", "ひろし", "ぶ", "まち",
                 "まま", "み", "め", "わたる"
-            ),
-            actual = kanji.nanori
+            )
         )
+        val actualKanji = response.body<KanjiResponse>()
+        assertEquals(expectedKanji, actualKanji)
     }
 
     @Test
@@ -84,7 +78,7 @@ class KanjiLookupTests {
         // When: The user searches for "umi"
         val response = client.get("/api/v1/kanji/umi")
 
-        // Then: The information that such a does not exist is returned
+        // Then: The information that such a kanji does not exist is returned
         assertEquals(HttpStatusCode.NotFound, response.status)
         assertFails { response.body<KanjiResponse>() }
     }
