@@ -10,6 +10,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
+import io.ktor.client.request.headers
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.testing.ApplicationTestBuilder
@@ -51,8 +52,6 @@ class VocabularyLookupTests {
         // Then: The information on the word "葵" is returned
         assertEquals(HttpStatusCode.OK, response.status)
 
-        // TODO the word response should only contain the meanings for one
-        // language plus a fallback language
         val expectedWord = WordResponse(
             jmdictSequenceNumber = 1151180,
             kanjiElements = listOf("葵"),
@@ -77,7 +76,83 @@ class VocabularyLookupTests {
                     field = null,
                     restrictedToKanjiElement = null,
                     restrictedToReadingElement = null
+                )
+            )
+        )
+        val actualWord = response.body<WordResponse>()
+        assertEquals(expectedWord, actualWord)
+    }
+
+    @Test
+    fun `looking up a common word with field information by JMDICT sequence number`() =
+        testApplication {
+            // Given: The dictionary service is running with standard data
+            val client = makeClient()
+            application {
+                module()
+            }
+
+            // When: The user searches for sequence number 1047860
+            val response = client.get("/api/v1/word/1047860")
+
+            // Then: The information on the word "ケーキ" is returned
+            // And: The word has the field information and common word flag set
+            assertEquals(HttpStatusCode.OK, response.status)
+
+            val expectedWord = WordResponse(
+                jmdictSequenceNumber = 1047860,
+                kanjiElements = null,
+                readingElements = listOf(WordReadingElementModel(reading = "ケーキ")),
+                meaningGroups = listOf(
+                    WordMeaningGroup(
+                        meanings = listOf("cake"),
+                        iso639LanguageCode = "eng",
+                        field = WordField.FoodCooking,
+                        restrictedToKanjiElement = null,
+                        restrictedToReadingElement = null
+                    )
                 ),
+                commonWord = true
+            )
+            val actualWord = response.body<WordResponse>()
+            assertEquals(expectedWord, actualWord)
+        }
+
+    @Test
+    fun `looking up a word in another language by JMDICT sequence number`() = testApplication {
+        // Given: The dictionary service is running with standard data
+        val client = makeClient()
+        application {
+            module()
+        }
+
+        // When: The user searches for sequence number 1151180
+        // And: They prefer results in Dutch
+        // And: There are meanings for this word in Dutch
+        val response = client.get("/api/v1/word/1151180") {
+            headers {
+                append(
+                    name = "Accept-Language",
+                    value = "nl-NL,nl;q=0.9,de;q=0.8,en;q=0.7"
+                )
+            }
+        }
+
+        // Then: The information on the word "葵" is returned
+        // And: Only the Dutch meanings are presented to the user
+        assertEquals(HttpStatusCode.OK, response.status)
+
+        val expectedWord = WordResponse(
+            jmdictSequenceNumber = 1151180,
+            kanjiElements = listOf("葵"),
+            readingElements = listOf(
+                WordReadingElementModel(reading = "あおい"),
+                WordReadingElementModel(
+                    reading = "アオイ",
+                    isIllegalReadingForKanjiElement = true
+                )
+            ),
+            meaningGroups = listOf(
                 WordMeaningGroup(
                     meanings = listOf(
                         "{plantk.} plant van de familie Malvaceae (bv. kaasjeskruid",
@@ -202,50 +277,7 @@ class VocabularyLookupTests {
                     field = null,
                     restrictedToKanjiElement = null,
                     restrictedToReadingElement = null
-                ),
-                WordMeaningGroup(
-                    meanings = listOf(
-                        "Malve",
-                        "Stockmalve",
-                        "Malva",
-                        "Aoi"
-                    ),
-                    iso639LanguageCode = "ger",
-                    field = null,
-                    restrictedToKanjiElement = null,
-                    restrictedToReadingElement = null
-                ),
-                WordMeaningGroup(
-                    meanings = listOf("mályvarózsa"),
-                    iso639LanguageCode = "hun",
-                    field = null,
-                    restrictedToKanjiElement = null,
-                    restrictedToReadingElement = null
-                ),
-                WordMeaningGroup(
-                    meanings = listOf("(бот.) мальва китайская, Malva verticillata (L.)"),
-                    iso639LanguageCode = "rus",
-                    field = null,
-                    restrictedToKanjiElement = null,
-                    restrictedToReadingElement = null
-                ),
-                WordMeaningGroup(
-                    meanings = listOf(
-                        "malva loca",
-                        "malva hortense"
-                    ),
-                    iso639LanguageCode = "spa",
-                    field = null,
-                    restrictedToKanjiElement = null,
-                    restrictedToReadingElement = null
-                ),
-                WordMeaningGroup(
-                    meanings = listOf("stockros"),
-                    iso639LanguageCode = "swe",
-                    field = null,
-                    restrictedToKanjiElement = null,
-                    restrictedToReadingElement = null
-                ),
+                )
             )
         )
         val actualWord = response.body<WordResponse>()
@@ -253,7 +285,7 @@ class VocabularyLookupTests {
     }
 
     @Test
-    fun `looking up a common word with field information by JMDICT sequence number`() =
+    fun `looking up a word in another language without meanings in that language by JMDICT sequence number`() =
         testApplication {
             // Given: The dictionary service is running with standard data
             val client = makeClient()
@@ -262,14 +294,22 @@ class VocabularyLookupTests {
             }
 
             // When: The user searches for sequence number 1047860
-            val response = client.get("/api/v1/word/1047860")
+            // And: They prefer results in Portuguese
+            // And: There are no meanings for this word in Portuguese
+            val response = client.get("/api/v1/word/1047860") {
+                headers {
+                    append(
+                        name = "Accept-Language",
+                        value = "pt-PT,pt;q=0.9,es;q=0.8,en;q=0.7"
+                    )
+                }
+            }
 
             // Then: The information on the word "ケーキ" is returned
-            // And: The word has the field information and common word flag set
+            // And: The meanings are returned in the global fallback language,
+            // i.e. English
             assertEquals(HttpStatusCode.OK, response.status)
 
-            // TODO the word response should only contain the meanings for one
-            // language plus a fallback language
             val expectedWord = WordResponse(
                 jmdictSequenceNumber = 1047860,
                 kanjiElements = null,
@@ -279,94 +319,6 @@ class VocabularyLookupTests {
                         meanings = listOf("cake"),
                         iso639LanguageCode = "eng",
                         field = WordField.FoodCooking,
-                        restrictedToKanjiElement = null,
-                        restrictedToReadingElement = null
-                    ),
-                    WordMeaningGroup(
-                        meanings = listOf(
-                            "gebak",
-                            "taart",
-                            "banket"
-                        ),
-                        iso639LanguageCode = "dut",
-                        field = null,
-                        restrictedToKanjiElement = null,
-                        restrictedToReadingElement = null
-                    ),
-                    WordMeaningGroup(
-                        meanings = listOf(
-                            "cake",
-                            "koek"
-                        ),
-                        iso639LanguageCode = "dut",
-                        field = null,
-                        restrictedToKanjiElement = null,
-                        restrictedToReadingElement = null
-                    ),
-                    WordMeaningGroup(
-                        meanings = listOf(
-                            "gâteau",
-                            "pâtisserie"
-                        ),
-                        iso639LanguageCode = "fre",
-                        field = null,
-                        restrictedToKanjiElement = null,
-                        restrictedToReadingElement = null
-                    ),
-                    WordMeaningGroup(
-                        meanings = listOf(
-                            "Kuchen",
-                            "Torte",
-                            "Biskuit",
-                            "Backwerk"
-                        ),
-                        iso639LanguageCode = "ger",
-                        field = null,
-                        restrictedToKanjiElement = null,
-                        restrictedToReadingElement = null
-                    ),
-                    WordMeaningGroup(
-                        meanings = listOf(
-                            "pogácsa",
-                            "süti",
-                            "takarmánypogácsa",
-                            "tészta",
-                            "torta",
-                            "zablepény"
-                        ),
-                        iso639LanguageCode = "hun",
-                        field = null,
-                        restrictedToKanjiElement = null,
-                        restrictedToReadingElement = null
-                    ),
-                    WordMeaningGroup(
-                        meanings = listOf("((англ.) cake) пирожное, торт, кекс (и т. п.)"),
-                        iso639LanguageCode = "rus",
-                        field = null,
-                        restrictedToKanjiElement = null,
-                        restrictedToReadingElement = null
-                    ),
-                    WordMeaningGroup(
-                        meanings = listOf(
-                            "torta",
-                            "kolač"
-                        ),
-                        iso639LanguageCode = "slv",
-                        field = null,
-                        restrictedToKanjiElement = null,
-                        restrictedToReadingElement = null
-                    ),
-                    WordMeaningGroup(
-                        meanings = listOf("pastel (eng: cake)"),
-                        iso639LanguageCode = "spa",
-                        field = null,
-                        restrictedToKanjiElement = null,
-                        restrictedToReadingElement = null
-                    ),
-                    WordMeaningGroup(
-                        meanings = listOf("kaka"),
-                        iso639LanguageCode = "swe",
-                        field = null,
                         restrictedToKanjiElement = null,
                         restrictedToReadingElement = null
                     )

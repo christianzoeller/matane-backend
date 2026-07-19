@@ -90,4 +90,78 @@
             <nanori>わたる</nanori>
         </reading_meaning>
     </character>
+    <!-- Entry for Kanji: 美 -->
+    <character>
+        <literal>美</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">7f8e</cp_value>
+            <cp_value cp_type="jis208">1-40-94</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">123</rad_value>
+        </radical>
+        <misc>
+            <grade>3</grade>
+            <stroke_count>9</stroke_count>
+            <freq>462</freq>
+            <jlpt>2</jlpt>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">3658</dic_ref>
+            <dic_ref dr_type="nelson_n">4660</dic_ref>
+            <dic_ref dr_type="halpern_njecd">2264</dic_ref>
+            <dic_ref dr_type="halpern_kkd">2817</dic_ref>
+            <dic_ref dr_type="halpern_kkld">1451</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">1955</dic_ref>
+            <dic_ref dr_type="heisig">548</dic_ref>
+            <dic_ref dr_type="heisig6">587</dic_ref>
+            <dic_ref dr_type="gakken">289</dic_ref>
+            <dic_ref dr_type="oneill_names">923</dic_ref>
+            <dic_ref dr_type="oneill_kk">268</dic_ref>
+            <dic_ref dr_type="moro" m_page="0057" m_vol="9">28435</dic_ref>
+            <dic_ref dr_type="henshall">376</dic_ref>
+            <dic_ref dr_type="sh_kk">401</dic_ref>
+            <dic_ref dr_type="sh_kk2">405</dic_ref>
+            <dic_ref dr_type="sakade">308</dic_ref>
+            <dic_ref dr_type="jf_cards">833</dic_ref>
+            <dic_ref dr_type="henshall3">398</dic_ref>
+            <dic_ref dr_type="tutt_cards">343</dic_ref>
+            <dic_ref dr_type="crowley">339</dic_ref>
+            <dic_ref dr_type="kanji_in_context">673</dic_ref>
+            <dic_ref dr_type="busy_people">3.19</dic_ref>
+            <dic_ref dr_type="kodansha_compact">1566</dic_ref>
+            <dic_ref dr_type="maniette">554</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">2-3-6</q_code>
+            <q_code qc_type="sh_desc">2o7.4</q_code>
+            <q_code qc_type="four_corner">8043.1</q_code>
+            <q_code qc_type="deroo">963</q_code>
+            <q_code qc_type="skip" skip_misclass="posn">2-6-3</q_code>
+            <q_code qc_type="skip" skip_misclass="posn">4-9-4</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">mei3</reading>
+                <reading r_type="korean_r">mi</reading>
+                <reading r_type="korean_h">미</reading>
+                <reading r_type="vietnam">Mỹ</reading>
+                <reading r_type="ja_on">ビ</reading>
+                <reading r_type="ja_on">ミ</reading>
+                <reading r_type="ja_kun">うつく.しい</reading>
+                <meaning>beauty</meaning>
+                <meaning>beautiful</meaning>
+                <meaning m_lang="fr">beauté</meaning>
+                <meaning m_lang="fr">beau, belle</meaning>
+                <meaning m_lang="es">belleza</meaning>
+                <meaning m_lang="es">bello</meaning>
+                <meaning m_lang="pt">beleza</meaning>
+                <meaning m_lang="pt">bela</meaning>
+            </rmgroup>
+            <nanori>はる</nanori>
+            <nanori>よし</nanori>
+            <nanori>よしみ</nanori>
+            <nanori>り</nanori>
+        </reading_meaning>
+    </character>
 </kanjidic2>
