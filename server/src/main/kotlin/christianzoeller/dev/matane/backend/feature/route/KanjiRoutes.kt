@@ -2,8 +2,10 @@ package christianzoeller.dev.matane.backend.feature.route
 
 import christianzoeller.dev.matane.backend.feature.service.KanjiService
 import io.ktor.http.*
+import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import java.util.Locale
 
 /**
  * Registers the kanji endpoints, delegating to a [KanjiService].
@@ -16,7 +18,12 @@ fun Route.kanjiRoutes(kanjiService: KanjiService) {
             return@get
         }
 
-        kanjiService.getKanjiByLiteral(literal)
+        val preferredLanguage = call.request.acceptLanguageItems()
+            .firstOrNull()
+            ?.value
+            ?.let(Locale::forLanguageTag)
+
+        kanjiService.getKanjiByLiteral(literal, preferredLanguage)
             .onSuccess { kanji ->
                 if (kanji == null) {
                     call.respond(HttpStatusCode.NotFound)
