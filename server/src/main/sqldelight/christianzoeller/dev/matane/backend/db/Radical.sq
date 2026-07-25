@@ -1,0 +1,15 @@
+CREATE TABLE radical (
+    literal TEXT NOT NULL PRIMARY KEY,
+    strokeCount INTEGER NOT NULL,
+    numberOfKanji INTEGER NOT NULL,
+    kanjiLiterals TEXT AS kotlin.collections.List<kotlin.String> NOT NULL
+);
+
+insertRadical:
+INSERT INTO radical(literal, strokeCount, numberOfKanji, kanjiLiterals)
+VALUES (?, ?, ?, ?);
+
+selectRadicalByLiteral:
+SELECT radical.literal, radical.strokeCount, radical.numberOfKanji, radical.kanjiLiterals
+FROM radical
+WHERE literal = ?;

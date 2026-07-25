@@ -31,7 +31,8 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
             subsetType = subsetType(kanji.subset),
             kyouikuGrade = kyouikuGrade(kanji.subset),
             jinmeiyouIsJouyouVariant = jinmeiyouFlag(kanji.subset),
-            nanori = kanji.nanori
+            nanori = kanji.nanori,
+            strokeCount = kanji.strokeCount.toLong()
         )
         kanji.groups.forEachIndexed { index, group ->
             queries.insertReadingMeaningGroup(
@@ -85,6 +86,7 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
     private fun parseCharacter(reader: XMLStreamReader): Kanji {
         var literal = ""
         var grade: Int? = null
+        var strokeCount: Int? = null
         val groups = mutableListOf<KanjiReadingMeaningGroup>()
         val nanori = mutableListOf<String>()
 
@@ -93,6 +95,12 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
                 XMLStreamConstants.START_ELEMENT -> when (reader.localName) {
                     "literal" -> literal = reader.elementText
                     "grade" -> grade = reader.elementText.trim().toIntOrNull()
+                    // KANJIDIC2 may list several <stroke_count> elements; the
+                    // first is the accepted count and the rest are common
+                    // miscounts, so we keep only the first.
+                    "stroke_count" -> if (strokeCount == null) {
+                        strokeCount = reader.elementText.trim().toIntOrNull()
+                    }
                     "rmgroup" -> groups.add(parseReadingMeaningGroup(reader))
                     // <nanori> elements are direct children of <reading_meaning>,
                     // siblings of <rmgroup>, so they surface here rather than
@@ -108,11 +116,15 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
                         require(groups.isNotEmpty()) {
                             "<character> element '$literal' is missing reading/meaning data"
                         }
+                        val resolvedStrokeCount = requireNotNull(strokeCount) {
+                            "<character> element '$literal' is missing a <stroke_count>"
+                        }
                         return Kanji(
                             literal = literal,
                             subset = subsetFromGrade(grade),
                             groups = groups,
-                            nanori = nanori
+                            nanori = nanori,
+                            strokeCount = resolvedStrokeCount
                         )
                     }
             }

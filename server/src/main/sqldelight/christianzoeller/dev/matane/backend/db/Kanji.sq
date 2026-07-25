@@ -3,7 +3,8 @@ CREATE TABLE kanji (
     subsetType TEXT NOT NULL,
     kyouikuGrade INTEGER,
     jinmeiyouIsJouyouVariant INTEGER,
-    nanori TEXT AS kotlin.collections.List<kotlin.String> NOT NULL
+    nanori TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
+    strokeCount INTEGER NOT NULL
 );
 
 CREATE TABLE readingMeaningGroup (
@@ -17,15 +18,20 @@ CREATE TABLE readingMeaningGroup (
 );
 
 insertKanji:
-INSERT INTO kanji(literal, subsetType, kyouikuGrade, jinmeiyouIsJouyouVariant, nanori)
-VALUES (?, ?, ?, ?, ?);
+INSERT INTO kanji(literal, subsetType, kyouikuGrade, jinmeiyouIsJouyouVariant, nanori, strokeCount)
+VALUES (?, ?, ?, ?, ?, ?);
 
 insertReadingMeaningGroup:
 INSERT INTO readingMeaningGroup(kanjiLiteral, groupIndex, meanings, onyomi, kunyomi)
 VALUES (?, ?, ?, ?, ?);
 
 selectKanjiByLiteral:
-SELECT kanji.literal, kanji.subsetType, kanji.kyouikuGrade, kanji.jinmeiyouIsJouyouVariant, kanji.nanori
+SELECT kanji.literal, kanji.subsetType, kanji.kyouikuGrade, kanji.jinmeiyouIsJouyouVariant, kanji.nanori, kanji.strokeCount
+FROM kanji
+WHERE literal = ?;
+
+selectStrokeCountByLiteral:
+SELECT kanji.strokeCount
 FROM kanji
 WHERE literal = ?;
 

@@ -107,6 +107,11 @@ class KanjiImportTests {
                     "kanji with meanings in multiple languages",
                     kanjiWithMeaningsInMultipleLanguagesXmlContent,
                     kanjiWithMeaningsInMultipleLanguages
+                ),
+                Arguments.argumentSet(
+                    "kanji with multiple stroke counts",
+                    kanjiWithMultipleStrokeCountsXmlContent,
+                    kanjiWithMultipleStrokeCounts
                 )
             )
         }
@@ -128,6 +133,11 @@ class KanjiImportTests {
                     "missing reading meaning",
                     missingReadingMeaningXmlContent,
                     "無"
+                ),
+                Arguments.argumentSet(
+                    "missing stroke count",
+                    missingStrokeCountXmlContent,
+                    "尻"
                 )
             )
         }
@@ -137,6 +147,9 @@ class KanjiImportTests {
             <!-- Entry for Kanji: 檁 -->
             <character>
             <literal>檁</literal>
+            <misc>
+            <stroke_count>17</stroke_count>
+            </misc>
             <reading_meaning>
             <rmgroup>
             <reading r_type="ja_on">リン</reading>
@@ -172,13 +185,17 @@ class KanjiImportTests {
                     kunyomi = listOf("けた")
                 )
             ),
-            nanori = emptyList()
+            nanori = emptyList(),
+            strokeCount = 17
         )
 
         private val kanjiWithNanoriXmlContent = """
             <!-- Entry for Kanji: 笹 -->
             <character>
             <literal>笹</literal>
+            <misc>
+            <stroke_count>11</stroke_count>
+            </misc>
             <reading_meaning>
             <rmgroup>
             <reading r_type="ja_kun">ささ</reading>
@@ -217,7 +234,8 @@ class KanjiImportTests {
                 "さき",
                 "しの",
                 "じね"
-            )
+            ),
+            strokeCount = 11
         )
 
         private val kanjiWithCategoryXmlContent = """
@@ -270,7 +288,8 @@ class KanjiImportTests {
                     kunyomi = listOf("みかど")
                 )
             ),
-            nanori = emptyList()
+            nanori = emptyList(),
+            strokeCount = 9
         )
 
         private val kanjiWithGradeXmlContent = """
@@ -335,7 +354,66 @@ class KanjiImportTests {
                 "たか",
                 "とし",
                 "よし"
-            )
+            ),
+            strokeCount = 6
+        )
+
+        private val kanjiWithMultipleStrokeCountsXmlContent = """
+            <!-- Entry for Kanji: 芯 -->
+            <character>
+            <literal>芯</literal>
+            <misc>
+            <grade>8</grade>
+            <stroke_count>7</stroke_count>
+            <stroke_count>8</stroke_count>
+            <freq>2202</freq>
+            </misc>
+            <reading_meaning>
+            <rmgroup>
+            <reading r_type="pinyin">xin1</reading>
+            <reading r_type="pinyin">xin4</reading>
+            <reading r_type="korean_r">sim</reading>
+            <reading r_type="korean_h">심</reading>
+            <reading r_type="vietnam">Tâm</reading>
+            <reading r_type="ja_on">シン</reading>
+            <meaning>wick</meaning>
+            <meaning m_lang="es">interior</meaning>
+            <meaning m_lang="es">entrañas (cuerpo</meaning>
+            <meaning m_lang="es">cosa)</meaning>
+            </rmgroup>
+            </reading_meaning>
+            </character>
+        """.trimIndent()
+
+        private val kanjiWithMultipleStrokeCounts = Kanji(
+            literal = "芯",
+            subset = KanjiSubset.Jouyou,
+            groups = listOf(
+                KanjiReadingMeaningGroup(
+                    meanings = listOf(
+                        KanjiMeaning(
+                            meaning = "wick",
+                            iso639LanguageCode = "en"
+                        ),
+                        KanjiMeaning(
+                            meaning = "interior",
+                            iso639LanguageCode = "es"
+                        ),
+                        KanjiMeaning(
+                            meaning = "entrañas (cuerpo",
+                            iso639LanguageCode = "es"
+                        ),
+                        KanjiMeaning(
+                            meaning = "cosa)",
+                            iso639LanguageCode = "es"
+                        )
+                    ),
+                    onyomi = listOf("シン"),
+                    kunyomi = emptyList()
+                )
+            ),
+            nanori = emptyList(),
+            strokeCount = 7
         )
         // endregion
 
@@ -398,7 +476,8 @@ class KanjiImportTests {
                     kunyomi = listOf("かみ")
                 )
             ),
-            nanori = listOf("がた", "ひげ")
+            nanori = listOf("がた", "ひげ"),
+            strokeCount = 14
         )
         // endregion
 
@@ -463,6 +542,44 @@ class KanjiImportTests {
             <freq>274</freq>
             <jlpt>2</jlpt>
             </misc>
+            </character>
+        """.trimIndent()
+
+        private val missingStrokeCountXmlContent = """
+            <!-- Entry for Kanji: 尻 -->
+            <character>
+            <literal>尻</literal>
+            <codepoint>
+            <cp_value cp_type="ucs">5c3b</cp_value>
+            <cp_value cp_type="jis208">1-31-12</cp_value>
+            </codepoint>
+            <radical>
+            <rad_value rad_type="classical">44</rad_value>
+            </radical>
+            <misc>
+            <grade>8</grade>
+            <freq>1692</freq>
+            </misc>
+            <reading_meaning>
+            <rmgroup>
+            <reading r_type="pinyin">kao1</reading>
+            <reading r_type="korean_r">go</reading>
+            <reading r_type="korean_h">고</reading>
+            <reading r_type="vietnam">Khào</reading>
+            <reading r_type="vietnam">Cừu</reading>
+            <reading r_type="ja_on">コウ</reading>
+            <reading r_type="ja_kun">しり</reading>
+            <meaning>buttocks</meaning>
+            <meaning>hips</meaning>
+            <meaning>butt</meaning>
+            <meaning>rear</meaning>
+            <meaning m_lang="es">asentaderas</meaning>
+            <meaning m_lang="es">trasero</meaning>
+            <meaning m_lang="es">culo</meaning>
+            <meaning m_lang="es">parte trasera</meaning>
+            </rmgroup>
+            <nanori>がみ</nanori>
+            </reading_meaning>
             </character>
         """.trimIndent()
         // endregion

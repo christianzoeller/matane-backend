@@ -4,6 +4,7 @@ import app.cash.sqldelight.ColumnAdapter
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import christianzoeller.dev.matane.backend.db.DictionaryDatabase
 import christianzoeller.dev.matane.backend.db.Kanji
+import christianzoeller.dev.matane.backend.db.Radical
 import christianzoeller.dev.matane.backend.db.ReadingMeaningGroup
 import christianzoeller.dev.matane.backend.db.WordMeaningGroup
 import christianzoeller.dev.matane.backend.model.domain.KanjiMeaning
@@ -68,6 +69,9 @@ object DictionaryDatabaseProvider {
             ),
             wordMeaningGroupAdapter = WordMeaningGroup.Adapter(
                 meaningsAdapter = stringListAdapter
+            ),
+            radicalAdapter = Radical.Adapter(
+                kanjiLiteralsAdapter = stringListAdapter
             )
         )
     }

@@ -24,7 +24,13 @@ class KanjiDatasourceImpl : KanjiDatasource {
             )
         }
 
-        return Kanji(literal = literal, subset = subset, groups = groups, nanori = nanori)
+        return Kanji(
+            literal = literal,
+            subset = subset,
+            groups = groups,
+            nanori = nanori,
+            strokeCount = row.strokeCount.toInt()
+        )
     }
 
     private fun decodeSubset(
