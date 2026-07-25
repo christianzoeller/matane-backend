@@ -164,4 +164,833 @@
             <nanori>り</nanori>
         </reading_meaning>
     </character>
+    <!-- Entry for Kanji: 気 -->
+    <character>
+        <literal>気</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">6c17</cp_value>
+            <cp_value cp_type="jis208">1-21-04</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">84</rad_value>
+        </radical>
+        <misc>
+            <grade>1</grade>
+            <stroke_count>6</stroke_count>
+            <variant var_type="jis208">1-61-70</variant>
+            <variant var_type="jis212">1-41-41</variant>
+            <freq>113</freq>
+            <jlpt>4</jlpt>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">2480</dic_ref>
+            <dic_ref dr_type="nelson_n">3025</dic_ref>
+            <dic_ref dr_type="halpern_njecd">3194</dic_ref>
+            <dic_ref dr_type="halpern_kkd">3960</dic_ref>
+            <dic_ref dr_type="halpern_kkld">2037</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">2751</dic_ref>
+            <dic_ref dr_type="heisig">1885</dic_ref>
+            <dic_ref dr_type="heisig6">2030</dic_ref>
+            <dic_ref dr_type="gakken">77</dic_ref>
+            <dic_ref dr_type="oneill_names">319</dic_ref>
+            <dic_ref dr_type="oneill_kk">144</dic_ref>
+            <dic_ref dr_type="moro" m_page="0846" m_vol="6">17046P</dic_ref>
+            <dic_ref dr_type="henshall">11</dic_ref>
+            <dic_ref dr_type="sh_kk">134</dic_ref>
+            <dic_ref dr_type="sh_kk2">134</dic_ref>
+            <dic_ref dr_type="sakade">59</dic_ref>
+            <dic_ref dr_type="jf_cards">67</dic_ref>
+            <dic_ref dr_type="henshall3">68</dic_ref>
+            <dic_ref dr_type="tutt_cards">52</dic_ref>
+            <dic_ref dr_type="crowley">55</dic_ref>
+            <dic_ref dr_type="kanji_in_context">246</dic_ref>
+            <dic_ref dr_type="busy_people">2.6</dic_ref>
+            <dic_ref dr_type="kodansha_compact">1150</dic_ref>
+            <dic_ref dr_type="maniette">1903</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">3-4-2</q_code>
+            <q_code qc_type="sh_desc">0a6.8</q_code>
+            <q_code qc_type="four_corner">8041.7</q_code>
+            <q_code qc_type="deroo">2356</q_code>
+            <q_code qc_type="skip" skip_misclass="posn">2-2-4</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">qi4</reading>
+                <reading r_type="korean_r">gi</reading>
+                <reading r_type="korean_h">기</reading>
+                <reading r_type="vietnam">Khí</reading>
+                <reading r_type="ja_on">キ</reading>
+                <reading r_type="ja_on">ケ</reading>
+                <reading r_type="ja_kun">き</reading>
+                <meaning>spirit</meaning>
+                <meaning>mind</meaning>
+                <meaning>air</meaning>
+                <meaning>atmosphere</meaning>
+                <meaning>mood</meaning>
+                <meaning m_lang="fr">esprit</meaning>
+                <meaning m_lang="fr">air</meaning>
+                <meaning m_lang="fr">atmosphère</meaning>
+                <meaning m_lang="fr">humeur</meaning>
+                <meaning m_lang="es">espíritu</meaning>
+                <meaning m_lang="es">mente</meaning>
+                <meaning m_lang="pt">espírito</meaning>
+                <meaning m_lang="pt">mente</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 汽 -->
+    <character>
+        <literal>汽</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">6c7d</cp_value>
+            <cp_value cp_type="jis208">1-21-05</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">85</rad_value>
+        </radical>
+        <misc>
+            <grade>2</grade>
+            <stroke_count>7</stroke_count>
+            <freq>2020</freq>
+            <jlpt>1</jlpt>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">2507</dic_ref>
+            <dic_ref dr_type="nelson_n">3068</dic_ref>
+            <dic_ref dr_type="halpern_njecd">264</dic_ref>
+            <dic_ref dr_type="halpern_kkd">309</dic_ref>
+            <dic_ref dr_type="halpern_kkld">198</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">234</dic_ref>
+            <dic_ref dr_type="heisig">1886</dic_ref>
+            <dic_ref dr_type="heisig6">2031</dic_ref>
+            <dic_ref dr_type="gakken">1732</dic_ref>
+            <dic_ref dr_type="oneill_kk">490</dic_ref>
+            <dic_ref dr_type="moro" m_page="0957" m_vol="6">17177</dic_ref>
+            <dic_ref dr_type="henshall">94</dic_ref>
+            <dic_ref dr_type="sh_kk">135</dic_ref>
+            <dic_ref dr_type="sh_kk2">135</dic_ref>
+            <dic_ref dr_type="sakade">60</dic_ref>
+            <dic_ref dr_type="jf_cards">1459</dic_ref>
+            <dic_ref dr_type="henshall3">104</dic_ref>
+            <dic_ref dr_type="tutt_cards">139</dic_ref>
+            <dic_ref dr_type="kanji_in_context">1491</dic_ref>
+            <dic_ref dr_type="kodansha_compact">1162</dic_ref>
+            <dic_ref dr_type="maniette">1904</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">1-3-4</q_code>
+            <q_code qc_type="sh_desc">3a4.16</q_code>
+            <q_code qc_type="four_corner">3811.7</q_code>
+            <q_code qc_type="deroo">356</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">qi4</reading>
+                <reading r_type="korean_r">gi</reading>
+                <reading r_type="korean_r">heul</reading>
+                <reading r_type="korean_h">기</reading>
+                <reading r_type="korean_h">흘</reading>
+                <reading r_type="vietnam">Khí</reading>
+                <reading r_type="ja_on">キ</reading>
+                <meaning>vapor</meaning>
+                <meaning>steam</meaning>
+                <meaning m_lang="fr">vapeur</meaning>
+                <meaning m_lang="es">vapor</meaning>
+                <meaning m_lang="pt">vapor</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 愾 -->
+    <character>
+        <literal>愾</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">613e</cp_value>
+            <cp_value cp_type="jis208">1-56-33</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">61</rad_value>
+        </radical>
+        <misc>
+            <stroke_count>13</stroke_count>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">1734</dic_ref>
+            <dic_ref dr_type="nelson_n">1936</dic_ref>
+            <dic_ref dr_type="moro" m_page="1143" m_vol="4">11029</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">1-3-10</q_code>
+            <q_code qc_type="sh_desc">4k10.10</q_code>
+            <q_code qc_type="four_corner">9801.7</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">kai4</reading>
+                <reading r_type="korean_r">gae</reading>
+                <reading r_type="korean_r">heui</reading>
+                <reading r_type="korean_h">개</reading>
+                <reading r_type="korean_h">희</reading>
+                <reading r_type="vietnam">Hi</reading>
+                <reading r_type="vietnam">Khái</reading>
+                <reading r_type="vietnam">Khải</reading>
+                <reading r_type="vietnam">Hất</reading>
+                <reading r_type="ja_on">ガイ</reading>
+                <reading r_type="ja_on">キ</reading>
+                <reading r_type="ja_on">ケ</reading>
+                <reading r_type="ja_on">キツ</reading>
+                <reading r_type="ja_kun">ためいき</reading>
+                <meaning>anger</meaning>
+                <meaning>breathlessness</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 气 -->
+    <character>
+        <literal>气</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">6c14</cp_value>
+            <cp_value cp_type="jis208">1-61-67</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">84</rad_value>
+        </radical>
+        <misc>
+            <stroke_count>4</stroke_count>
+            <rad_name>きがまえ</rad_name>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_n">3023</dic_ref>
+            <dic_ref dr_type="halpern_njecd">1986</dic_ref>
+            <dic_ref dr_type="halpern_kkd">2480</dic_ref>
+            <dic_ref dr_type="moro" m_page="0845" m_vol="6">17043</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">2-2-2</q_code>
+            <q_code qc_type="sh_desc">0a4.1</q_code>
+            <q_code qc_type="four_corner">8001.7</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">qi4</reading>
+                <reading r_type="korean_r">gi</reading>
+                <reading r_type="korean_h">기</reading>
+                <reading r_type="vietnam">Khí</reading>
+                <reading r_type="vietnam">Khất</reading>
+                <reading r_type="ja_on">キ</reading>
+                <reading r_type="ja_on">ケ</reading>
+                <reading r_type="ja_kun">いき</reading>
+                <meaning>spirit</meaning>
+                <meaning>steam radical (no. 84)</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 氛 -->
+    <character>
+        <literal>氛</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">6c1b</cp_value>
+            <cp_value cp_type="jis208">1-61-68</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">84</rad_value>
+        </radical>
+        <misc>
+            <stroke_count>8</stroke_count>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_n">3027</dic_ref>
+            <dic_ref dr_type="moro" m_page="0846" m_vol="6">17048</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">3-4-4</q_code>
+            <q_code qc_type="sh_desc">2o6.7</q_code>
+            <q_code qc_type="four_corner">8021.7</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">fen1</reading>
+                <reading r_type="korean_r">bun</reading>
+                <reading r_type="korean_h">분</reading>
+                <reading r_type="vietnam">Phân</reading>
+                <reading r_type="ja_on">フン</reading>
+                <meaning>air</meaning>
+                <meaning>atmosphere</meaning>
+                <meaning>weather</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 氤 -->
+    <character>
+        <literal>氤</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">6c24</cp_value>
+            <cp_value cp_type="jis208">1-61-69</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">84</rad_value>
+        </radical>
+        <misc>
+            <stroke_count>10</stroke_count>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_n">3029</dic_ref>
+            <dic_ref dr_type="moro" m_page="0852" m_vol="6">17060</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">3-4-6</q_code>
+            <q_code qc_type="sh_desc">3s7.4</q_code>
+            <q_code qc_type="four_corner">8061.7</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">yin1</reading>
+                <reading r_type="korean_r">in</reading>
+                <reading r_type="korean_h">인</reading>
+                <reading r_type="vietnam">Nhân</reading>
+                <reading r_type="ja_on">イン</reading>
+                <meaning>spirited</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 氣 -->
+    <character>
+        <literal>氣</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">6c23</cp_value>
+            <cp_value cp_type="jis208">1-61-70</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">84</rad_value>
+        </radical>
+        <misc>
+            <grade>10</grade>
+            <stroke_count>10</stroke_count>
+            <variant var_type="jis208">1-21-04</variant>
+            <variant var_type="jis212">1-41-41</variant>
+            <variant var_type="nelson_c">2480</variant>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">2481</dic_ref>
+            <dic_ref dr_type="nelson_n">3028</dic_ref>
+            <dic_ref dr_type="halpern_njecd">3228</dic_ref>
+            <dic_ref dr_type="halpern_kkd">4000</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">2772</dic_ref>
+            <dic_ref dr_type="oneill_names">1247</dic_ref>
+            <dic_ref dr_type="moro" m_page="0847" m_vol="6">17059</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">3-4-6</q_code>
+            <q_code qc_type="sh_desc">0a6.8</q_code>
+            <q_code qc_type="four_corner">8091.7</q_code>
+            <q_code qc_type="skip" skip_misclass="posn">2-2-8</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">qi4</reading>
+                <reading r_type="korean_r">gi</reading>
+                <reading r_type="korean_h">기</reading>
+                <reading r_type="vietnam">Khí</reading>
+                <reading r_type="ja_on">キ</reading>
+                <reading r_type="ja_on">ケ</reading>
+                <reading r_type="ja_kun">いき</reading>
+                <meaning>spirit</meaning>
+                <meaning>mind</meaning>
+                <meaning>air</meaning>
+                <meaning>atmosphere</meaning>
+                <meaning>mood</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 郁 -->
+    <character>
+        <literal>郁</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">90c1</cp_value>
+            <cp_value cp_type="jis208">1-16-74</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">163</rad_value>
+        </radical>
+        <misc>
+            <grade>9</grade>
+            <stroke_count>9</stroke_count>
+            <stroke_count>8</stroke_count>
+            <freq>1920</freq>
+            <jlpt>1</jlpt>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">4760</dic_ref>
+            <dic_ref dr_type="nelson_n">6136</dic_ref>
+            <dic_ref dr_type="halpern_njecd">1288</dic_ref>
+            <dic_ref dr_type="halpern_kkd">1640</dic_ref>
+            <dic_ref dr_type="halpern_kkld">866</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">1183</dic_ref>
+            <dic_ref dr_type="heisig">2424</dic_ref>
+            <dic_ref dr_type="oneill_names">890</dic_ref>
+            <dic_ref dr_type="oneill_kk">1910</dic_ref>
+            <dic_ref dr_type="moro" m_page="0236" m_vol="11">39371</dic_ref>
+            <dic_ref dr_type="sh_kk">2252</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">1-6-3</q_code>
+            <q_code qc_type="sh_desc">2d6.6</q_code>
+            <q_code qc_type="four_corner">4722.7</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_count">1-6-2</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">yu4</reading>
+                <reading r_type="korean_r">ug</reading>
+                <reading r_type="korean_h">욱</reading>
+                <reading r_type="vietnam">Úc</reading>
+                <reading r_type="ja_on">イク</reading>
+                <meaning>cultural progress</meaning>
+                <meaning>perfume</meaning>
+                <meaning m_lang="es">aromático</meaning>
+                <meaning m_lang="es">oloroso</meaning>
+            </rmgroup>
+            <nanori>あや</nanori>
+            <nanori>かおる</nanori>
+            <nanori>い</nanori>
+            <nanori>か</nanori>
+            <nanori>ふみ</nanori>
+            <nanori>ゆう</nanori>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 廓 -->
+    <character>
+        <literal>廓</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">5ed3</cp_value>
+            <cp_value cp_type="jis208">1-19-39</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">53</rad_value>
+        </radical>
+        <misc>
+            <stroke_count>14</stroke_count>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">1529</dic_ref>
+            <dic_ref dr_type="nelson_n">1633</dic_ref>
+            <dic_ref dr_type="halpern_njecd">3163</dic_ref>
+            <dic_ref dr_type="halpern_kkd">3923</dic_ref>
+            <dic_ref dr_type="heisig">2235</dic_ref>
+            <dic_ref dr_type="heisig6">2342</dic_ref>
+            <dic_ref dr_type="oneill_names">2239</dic_ref>
+            <dic_ref dr_type="moro" m_page="0605" m_vol="4">9461</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">3-3-11</q_code>
+            <q_code qc_type="sh_desc">3q9.1</q_code>
+            <q_code qc_type="four_corner">0022.7</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_count">3-3-9</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_count">3-3-10</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">kuo4</reading>
+                <reading r_type="korean_r">hwag</reading>
+                <reading r_type="korean_r">gwag</reading>
+                <reading r_type="korean_h">확</reading>
+                <reading r_type="korean_h">곽</reading>
+                <reading r_type="vietnam">Khuếch</reading>
+                <reading r_type="ja_on">カク</reading>
+                <reading r_type="ja_kun">くるわ</reading>
+                <reading r_type="ja_kun">とりで</reading>
+                <meaning>enclosure</meaning>
+                <meaning>quarter</meaning>
+                <meaning>red-light district</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 郭 -->
+    <character>
+        <literal>郭</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">90ed</cp_value>
+            <cp_value cp_type="jis208">1-19-52</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">163</rad_value>
+        </radical>
+        <misc>
+            <grade>8</grade>
+            <stroke_count>11</stroke_count>
+            <stroke_count>10</stroke_count>
+            <freq>1670</freq>
+            <jlpt>1</jlpt>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">4765</dic_ref>
+            <dic_ref dr_type="nelson_n">6144</dic_ref>
+            <dic_ref dr_type="halpern_njecd">1678</dic_ref>
+            <dic_ref dr_type="halpern_kkd">2112</dic_ref>
+            <dic_ref dr_type="halpern_kkld">1100</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">1499</dic_ref>
+            <dic_ref dr_type="heisig">1842</dic_ref>
+            <dic_ref dr_type="heisig6">1985</dic_ref>
+            <dic_ref dr_type="gakken">1770</dic_ref>
+            <dic_ref dr_type="oneill_names">1417</dic_ref>
+            <dic_ref dr_type="oneill_kk">1793</dic_ref>
+            <dic_ref dr_type="moro" m_page="0259" m_vol="11">39474</dic_ref>
+            <dic_ref dr_type="henshall">1076</dic_ref>
+            <dic_ref dr_type="sh_kk">1673</dic_ref>
+            <dic_ref dr_type="sh_kk2">1788</dic_ref>
+            <dic_ref dr_type="jf_cards">1829</dic_ref>
+            <dic_ref dr_type="tutt_cards">1492</dic_ref>
+            <dic_ref dr_type="kanji_in_context">1773</dic_ref>
+            <dic_ref dr_type="kodansha_compact">759</dic_ref>
+            <dic_ref dr_type="maniette">1859</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">1-8-3</q_code>
+            <q_code qc_type="sh_desc">2d7.14</q_code>
+            <q_code qc_type="four_corner">0742.7</q_code>
+            <q_code qc_type="deroo">444</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_count">1-7-2</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_count">1-7-3</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_count">1-8-2</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">guo1</reading>
+                <reading r_type="korean_r">gwag</reading>
+                <reading r_type="korean_h">곽</reading>
+                <reading r_type="vietnam">Quách</reading>
+                <reading r_type="ja_on">カク</reading>
+                <reading r_type="ja_kun">くるわ</reading>
+                <meaning>enclosure</meaning>
+                <meaning>quarters</meaning>
+                <meaning>fortification</meaning>
+                <meaning>red-light district</meaning>
+                <meaning m_lang="fr">enceinte</meaning>
+                <meaning m_lang="fr">quartiers</meaning>
+                <meaning m_lang="fr">fortifications</meaning>
+                <meaning m_lang="fr">quartier chaud</meaning>
+                <meaning m_lang="es">cerco</meaning>
+                <meaning m_lang="es">recinto</meaning>
+                <meaning m_lang="es">fortificación</meaning>
+                <meaning m_lang="pt">cercado</meaning>
+                <meaning m_lang="pt">quarteirão</meaning>
+                <meaning m_lang="pt">fortificação</meaning>
+                <meaning m_lang="pt">bairro das prostitutas</meaning>
+            </rmgroup>
+            <nanori>ひろ</nanori>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 郷 -->
+    <character>
+        <literal>郷</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">90f7</cp_value>
+            <cp_value cp_type="jis208">1-22-31</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">163</rad_value>
+        </radical>
+        <misc>
+            <grade>6</grade>
+            <stroke_count>11</stroke_count>
+            <stroke_count>10</stroke_count>
+            <freq>1077</freq>
+            <jlpt>1</jlpt>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">4766</dic_ref>
+            <dic_ref dr_type="nelson_n">6145</dic_ref>
+            <dic_ref dr_type="halpern_njecd">549</dic_ref>
+            <dic_ref dr_type="halpern_kkd">664</dic_ref>
+            <dic_ref dr_type="halpern_kkld">403</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">501</dic_ref>
+            <dic_ref dr_type="heisig">1849</dic_ref>
+            <dic_ref dr_type="heisig6">1993</dic_ref>
+            <dic_ref dr_type="gakken">1004</dic_ref>
+            <dic_ref dr_type="oneill_names">2112</dic_ref>
+            <dic_ref dr_type="oneill_kk">1165</dic_ref>
+            <dic_ref dr_type="moro" m_page="0276" m_vol="11">39498P</dic_ref>
+            <dic_ref dr_type="henshall">841</dic_ref>
+            <dic_ref dr_type="sh_kk">855</dic_ref>
+            <dic_ref dr_type="sh_kk2">874</dic_ref>
+            <dic_ref dr_type="jf_cards">1830</dic_ref>
+            <dic_ref dr_type="henshall3">852</dic_ref>
+            <dic_ref dr_type="tutt_cards">920</dic_ref>
+            <dic_ref dr_type="kanji_in_context">1024</dic_ref>
+            <dic_ref dr_type="kodansha_compact">760</dic_ref>
+            <dic_ref dr_type="maniette">1866</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">1-3-8</q_code>
+            <q_code qc_type="sh_desc">2d8.14</q_code>
+            <q_code qc_type="four_corner">2772.7</q_code>
+            <q_code qc_type="deroo">2744</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_count">1-3-7</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">xiang1</reading>
+                <reading r_type="korean_r">hyang</reading>
+                <reading r_type="korean_h">향</reading>
+                <reading r_type="vietnam">Hương</reading>
+                <reading r_type="ja_on">キョウ</reading>
+                <reading r_type="ja_on">ゴウ</reading>
+                <reading r_type="ja_kun">さと</reading>
+                <meaning>home town</meaning>
+                <meaning>village</meaning>
+                <meaning>native place</meaning>
+                <meaning>district</meaning>
+                <meaning m_lang="fr">village natal</meaning>
+                <meaning m_lang="fr">village</meaning>
+                <meaning m_lang="fr">lieu de naissance</meaning>
+                <meaning m_lang="fr">région</meaning>
+                <meaning m_lang="es">ciudad natal</meaning>
+                <meaning m_lang="es">pueblo</meaning>
+                <meaning m_lang="es">lugar donde hay algo especial</meaning>
+                <meaning m_lang="pt">cidade natal</meaning>
+                <meaning m_lang="pt">aldeia</meaning>
+                <meaning m_lang="pt">lugar de nascimento</meaning>
+                <meaning m_lang="pt">distrito</meaning>
+            </rmgroup>
+            <nanori>くに</nanori>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 響 -->
+    <character>
+        <literal>響</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">97ff</cp_value>
+            <cp_value cp_type="jis208">1-22-33</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">180</rad_value>
+        </radical>
+        <misc>
+            <grade>8</grade>
+            <stroke_count>20</stroke_count>
+            <variant var_type="jis212">1-21-27</variant>
+            <variant var_type="jis213">1-93-86</variant>
+            <variant var_type="nelson_c">5116</variant>
+            <freq>502</freq>
+            <jlpt>1</jlpt>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">5114</dic_ref>
+            <dic_ref dr_type="nelson_n">6610</dic_ref>
+            <dic_ref dr_type="halpern_njecd">2878</dic_ref>
+            <dic_ref dr_type="halpern_kkd">3573</dic_ref>
+            <dic_ref dr_type="halpern_kkld">1840</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">2504</dic_ref>
+            <dic_ref dr_type="heisig">1850</dic_ref>
+            <dic_ref dr_type="heisig6">1994</dic_ref>
+            <dic_ref dr_type="gakken">647</dic_ref>
+            <dic_ref dr_type="oneill_names">2981</dic_ref>
+            <dic_ref dr_type="oneill_kk">1111</dic_ref>
+            <dic_ref dr_type="moro" m_page="0228" m_vol="12">43318P</dic_ref>
+            <dic_ref dr_type="henshall">1171</dic_ref>
+            <dic_ref dr_type="sh_kk">856</dic_ref>
+            <dic_ref dr_type="sh_kk2">875</dic_ref>
+            <dic_ref dr_type="jf_cards">1896</dic_ref>
+            <dic_ref dr_type="tutt_cards">1936</dic_ref>
+            <dic_ref dr_type="kanji_in_context">1023</dic_ref>
+            <dic_ref dr_type="kodansha_compact">1881</dic_ref>
+            <dic_ref dr_type="maniette">1867</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">2-11-9</q_code>
+            <q_code qc_type="sh_desc">4c15.3</q_code>
+            <q_code qc_type="four_corner">2760.1</q_code>
+            <q_code qc_type="deroo">2778</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_count">2-10-9</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">xiang3</reading>
+                <reading r_type="korean_r">hyang</reading>
+                <reading r_type="korean_h">향</reading>
+                <reading r_type="vietnam">Hưởng</reading>
+                <reading r_type="ja_on">キョウ</reading>
+                <reading r_type="ja_kun">ひび.く</reading>
+                <meaning>echo</meaning>
+                <meaning>sound</meaning>
+                <meaning>resound</meaning>
+                <meaning>ring</meaning>
+                <meaning>vibrate</meaning>
+                <meaning m_lang="fr">résonner</meaning>
+                <meaning m_lang="fr">écho</meaning>
+                <meaning m_lang="fr">son</meaning>
+                <meaning m_lang="fr">sonner</meaning>
+                <meaning m_lang="fr">vibrer</meaning>
+                <meaning m_lang="es">eco</meaning>
+                <meaning m_lang="es">vibración</meaning>
+                <meaning m_lang="es">hacer eco</meaning>
+                <meaning m_lang="es">resonar</meaning>
+                <meaning m_lang="es">vibrar</meaning>
+                <meaning m_lang="pt">eco</meaning>
+                <meaning m_lang="pt">som</meaning>
+                <meaning m_lang="pt">ressoar</meaning>
+                <meaning m_lang="pt">argola</meaning>
+                <meaning m_lang="pt">vibrar</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 饗 -->
+    <character>
+        <literal>饗</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">9957</cp_value>
+            <cp_value cp_type="jis208">1-22-34</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">184</rad_value>
+        </radical>
+        <misc>
+            <grade>9</grade>
+            <stroke_count>22</stroke_count>
+            <stroke_count>21</stroke_count>
+            <freq>2347</freq>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">5184</dic_ref>
+            <dic_ref dr_type="nelson_n">6705</dic_ref>
+            <dic_ref dr_type="halpern_njecd">2906</dic_ref>
+            <dic_ref dr_type="halpern_kkd">3616</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">2522</dic_ref>
+            <dic_ref dr_type="heisig">2799</dic_ref>
+            <dic_ref dr_type="heisig6">2815</dic_ref>
+            <dic_ref dr_type="oneill_names">3005</dic_ref>
+            <dic_ref dr_type="moro" m_page="0433" m_vol="12">44431X</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">2-13-9</q_code>
+            <q_code qc_type="sh_desc">8b10.4</q_code>
+            <q_code qc_type="four_corner">2773.2</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_count">2-12-9</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">xiang3</reading>
+                <reading r_type="korean_r">hyang</reading>
+                <reading r_type="korean_h">향</reading>
+                <reading r_type="vietnam">Hưởng</reading>
+                <reading r_type="ja_on">キョウ</reading>
+                <reading r_type="ja_kun">う.ける</reading>
+                <reading r_type="ja_kun">もてな.す</reading>
+                <meaning>banquet</meaning>
+            </rmgroup>
+            <nanori>あい</nanori>
+            <nanori>あえ</nanori>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 郡 -->
+    <character>
+        <literal>郡</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">90e1</cp_value>
+            <cp_value cp_type="jis208">1-23-20</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">163</rad_value>
+        </radical>
+        <misc>
+            <grade>4</grade>
+            <stroke_count>10</stroke_count>
+            <stroke_count>9</stroke_count>
+            <freq>965</freq>
+            <jlpt>1</jlpt>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_c">4764</dic_ref>
+            <dic_ref dr_type="nelson_n">6143</dic_ref>
+            <dic_ref dr_type="halpern_njecd">1466</dic_ref>
+            <dic_ref dr_type="halpern_kkd">1858</dic_ref>
+            <dic_ref dr_type="halpern_kkld">984</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">1333</dic_ref>
+            <dic_ref dr_type="heisig">1843</dic_ref>
+            <dic_ref dr_type="heisig6">1986</dic_ref>
+            <dic_ref dr_type="gakken">797</dic_ref>
+            <dic_ref dr_type="oneill_names">1146</dic_ref>
+            <dic_ref dr_type="oneill_kk">480</dic_ref>
+            <dic_ref dr_type="moro" m_page="0251" m_vol="11">39436</dic_ref>
+            <dic_ref dr_type="henshall">467</dic_ref>
+            <dic_ref dr_type="sh_kk">193</dic_ref>
+            <dic_ref dr_type="sh_kk2">193</dic_ref>
+            <dic_ref dr_type="sakade">384</dic_ref>
+            <dic_ref dr_type="jf_cards">1828</dic_ref>
+            <dic_ref dr_type="henshall3">491</dic_ref>
+            <dic_ref dr_type="tutt_cards">541</dic_ref>
+            <dic_ref dr_type="kanji_in_context">552</dic_ref>
+            <dic_ref dr_type="kodansha_compact">758</dic_ref>
+            <dic_ref dr_type="maniette">1860</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">1-7-3</q_code>
+            <q_code qc_type="sh_desc">2d7.12</q_code>
+            <q_code qc_type="four_corner">1762.7</q_code>
+            <q_code qc_type="deroo">3544</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_count">1-7-2</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">jun4</reading>
+                <reading r_type="korean_r">gun</reading>
+                <reading r_type="korean_h">군</reading>
+                <reading r_type="vietnam">Quận</reading>
+                <reading r_type="ja_on">グン</reading>
+                <reading r_type="ja_kun">こおり</reading>
+                <meaning>county</meaning>
+                <meaning>district</meaning>
+                <meaning m_lang="fr">comté</meaning>
+                <meaning m_lang="fr">arrondissement</meaning>
+                <meaning m_lang="es">condado</meaning>
+                <meaning m_lang="es">distrito</meaning>
+                <meaning m_lang="pt">condado</meaning>
+                <meaning m_lang="pt">distrito</meaning>
+                <meaning m_lang="pt">comarca</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
+    <!-- Entry for Kanji: 祁 -->
+    <character>
+        <literal>祁</literal>
+        <codepoint>
+            <cp_value cp_type="ucs">7941</cp_value>
+            <cp_value cp_type="jis208">1-23-23</cp_value>
+        </codepoint>
+        <radical>
+            <rad_value rad_type="classical">113</rad_value>
+        </radical>
+        <misc>
+            <grade>9</grade>
+            <stroke_count>7</stroke_count>
+            <stroke_count>6</stroke_count>
+            <stroke_count>8</stroke_count>
+        </misc>
+        <dic_number>
+            <dic_ref dr_type="nelson_n">4063</dic_ref>
+            <dic_ref dr_type="halpern_kkd">1447</dic_ref>
+            <dic_ref dr_type="halpern_kkld_2ed">1042</dic_ref>
+            <dic_ref dr_type="oneill_names">641</dic_ref>
+            <dic_ref dr_type="moro" m_page="0420" m_vol="8">24634X</dic_ref>
+        </dic_number>
+        <query_code>
+            <q_code qc_type="skip">1-4-3</q_code>
+            <q_code qc_type="sh_desc">4e2.1</q_code>
+            <q_code qc_type="four_corner">3722.7</q_code>
+            <q_code qc_type="skip" skip_misclass="stroke_diff">1-5-3</q_code>
+        </query_code>
+        <reading_meaning>
+            <rmgroup>
+                <reading r_type="pinyin">qi2</reading>
+                <reading r_type="korean_r">gi</reading>
+                <reading r_type="korean_h">기</reading>
+                <reading r_type="vietnam">Kì</reading>
+                <reading r_type="ja_on">キ</reading>
+                <reading r_type="ja_on">ケ</reading>
+                <meaning>intense</meaning>
+                <meaning>large</meaning>
+            </rmgroup>
+        </reading_meaning>
+    </character>
 </kanjidic2>

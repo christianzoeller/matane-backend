@@ -53,6 +53,7 @@ class KanjiLookupTests {
 
         val expectedKanji = KanjiResponse(
             literal = "海",
+            strokeCount = 9,
             taughtInGrade = 2,
             groups = listOf(
                 KanjiReadingMeaningGroup(
@@ -105,6 +106,7 @@ class KanjiLookupTests {
 
         val expectedKanji = KanjiResponse(
             literal = "海",
+            strokeCount = 9,
             taughtInGrade = 2,
             groups = listOf(
                 KanjiReadingMeaningGroup(
@@ -152,6 +154,7 @@ class KanjiLookupTests {
 
             val expectedKanji = KanjiResponse(
                 literal = "美",
+                strokeCount = 9,
                 taughtInGrade = 3,
                 groups = listOf(
                     KanjiReadingMeaningGroup(

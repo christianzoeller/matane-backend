@@ -24,6 +24,7 @@ class KanjiService(
 
 private fun Kanji.toResponse(preferredLanguage: Locale?): KanjiResponse = KanjiResponse(
     literal = literal,
+    strokeCount = strokeCount,
     taughtInGrade = (subset as? KanjiSubset.Kyouiku)?.taughtInGrade?.grade,
     isJouyou = subset is KanjiSubset.Jouyou,
     isJinmeiyou = subset is KanjiSubset.Jinmeiyou,

@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data class KanjiResponse(
     val literal: String,
+    val strokeCount: Int,
     val taughtInGrade: Int? = null,
     val isJouyou: Boolean = false,
     val isJinmeiyou: Boolean = false,
