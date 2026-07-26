@@ -332,6 +332,7 @@ class VocabularyLookupTests {
     @Test
     fun `looking up an invalid JMDICT sequence number`() = testApplication {
         // Given: The dictionary service is running with standard data
+        val client = makeClient()
         application {
             module()
         }
