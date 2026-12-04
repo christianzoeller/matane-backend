@@ -32,7 +32,8 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
             kyouikuGrade = kyouikuGrade(kanji.subset),
             jinmeiyouIsJouyouVariant = jinmeiyouFlag(kanji.subset),
             nanori = kanji.nanori,
-            strokeCount = kanji.strokeCount.toLong()
+            strokeCount = kanji.strokeCount.toLong(),
+            frequencyRanking = kanji.frequencyRanking?.toLong()
         )
         kanji.groups.forEachIndexed { index, group ->
             queries.insertReadingMeaningGroup(
@@ -87,6 +88,7 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
         var literal = ""
         var grade: Int? = null
         var strokeCount: Int? = null
+        var frequencyRanking: Int? = null
         val groups = mutableListOf<KanjiReadingMeaningGroup>()
         val nanori = mutableListOf<String>()
 
@@ -100,6 +102,9 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
                     // miscounts, so we keep only the first.
                     "stroke_count" -> if (strokeCount == null) {
                         strokeCount = reader.elementText.trim().toIntOrNull()
+                    }
+                    "freq" -> frequencyRanking = requireNotNull(reader.elementText.trim().toIntOrNull()) {
+                        "Invalid <freq> in <character> element '$literal'"
                     }
                     "rmgroup" -> groups.add(parseReadingMeaningGroup(reader))
                     // <nanori> elements are direct children of <reading_meaning>,
@@ -124,7 +129,8 @@ class KanjiImportDatasourceImpl : KanjiImportDatasource {
                             subset = subsetFromGrade(grade),
                             groups = groups,
                             nanori = nanori,
-                            strokeCount = resolvedStrokeCount
+                            strokeCount = resolvedStrokeCount,
+                            frequencyRanking = frequencyRanking
                         )
                     }
             }

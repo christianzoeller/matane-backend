@@ -138,6 +138,11 @@ class KanjiImportTests {
                     "missing stroke count",
                     missingStrokeCountXmlContent,
                     "尻"
+                ),
+                Arguments.argumentSet(
+                    "negative frequency",
+                    negativeFrequencyXmlContent,
+                    "好"
                 )
             )
         }
@@ -289,7 +294,8 @@ class KanjiImportTests {
                 )
             ),
             nanori = emptyList(),
-            strokeCount = 9
+            strokeCount = 9,
+            frequencyRanking = 1276
         )
 
         private val kanjiWithGradeXmlContent = """
@@ -355,7 +361,8 @@ class KanjiImportTests {
                 "とし",
                 "よし"
             ),
-            strokeCount = 6
+            strokeCount = 6,
+            frequencyRanking = 423
         )
 
         private val kanjiWithMultipleStrokeCountsXmlContent = """
@@ -413,7 +420,8 @@ class KanjiImportTests {
                 )
             ),
             nanori = emptyList(),
-            strokeCount = 7
+            strokeCount = 7,
+            frequencyRanking = 2202
         )
         // endregion
 
@@ -477,7 +485,8 @@ class KanjiImportTests {
                 )
             ),
             nanori = listOf("がた", "ひげ"),
-            strokeCount = 14
+            strokeCount = 14,
+            frequencyRanking = 1474
         )
         // endregion
 
@@ -579,6 +588,35 @@ class KanjiImportTests {
             <meaning m_lang="es">parte trasera</meaning>
             </rmgroup>
             <nanori>がみ</nanori>
+            </reading_meaning>
+            </character>
+        """.trimIndent()
+
+        private val negativeFrequencyXmlContent = """
+            <!-- Entry for Kanji: 好 -->
+            <character>
+            <literal>好</literal>
+            <misc>
+            <grade>4</grade>
+            <stroke_count>6</stroke_count>
+            <freq>-423</freq>
+            <jlpt>3</jlpt>
+            </misc>
+            <reading_meaning>
+            <rmgroup>
+            <reading r_type="ja_on">コウ</reading>
+            <reading r_type="ja_kun">この.む</reading>
+            <reading r_type="ja_kun">す.く</reading>
+            <reading r_type="ja_kun">よ.い</reading>
+            <reading r_type="ja_kun">い.い</reading>
+            <meaning>fond</meaning>
+            <meaning>pleasing</meaning>
+            <meaning>like something</meaning>
+            </rmgroup>
+            <nanori>こ</nanori>
+            <nanori>たか</nanori>
+            <nanori>とし</nanori>
+            <nanori>よし</nanori>
             </reading_meaning>
             </character>
         """.trimIndent()

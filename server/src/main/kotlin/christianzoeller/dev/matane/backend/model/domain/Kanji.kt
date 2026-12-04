@@ -5,9 +5,14 @@ data class Kanji(
     val subset: KanjiSubset,
     val groups: List<KanjiReadingMeaningGroup>,
     val nanori: List<String>,
-    val strokeCount: Int
+    val strokeCount: Int,
+    val frequencyRanking: Int? = null
 ) {
     init {
         require(strokeCount > 0)
+
+        frequencyRanking?.let {
+            require(it > 0)
+        }
     }
 }
