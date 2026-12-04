@@ -7,6 +7,15 @@ import christianzoeller.dev.matane.backend.model.domain.Radical
 class RadicalRepositoryImpl(
     private val datasource: RadicalDatasource = RadicalDatasourceImpl()
 ) : RadicalRepository {
+    override suspend fun getRadicals(limit: Int, offset: Int): Result<List<Radical>> =
+        runCatching { datasource.getRadicals(limit, offset) }
+
+    override suspend fun getNumberOfRadicals(): Result<Int> =
+        runCatching { datasource.getNumberOfRadicals() }
+
+    override suspend fun getKanjiContainingRadicals(literals: List<String>): Result<List<String>> =
+        runCatching { datasource.getKanjiContainingRadicals(literals) }
+
     override suspend fun getRadicalByLiteral(
         literal: String
     ): Result<Radical?> =
