@@ -9,6 +9,5 @@ data class Radical(
     init {
         require(strokeCount > 0)
         require(numberOfKanji > 0)
-        require(kanjiWithStrokeCounts.isNotEmpty())
     }
 }

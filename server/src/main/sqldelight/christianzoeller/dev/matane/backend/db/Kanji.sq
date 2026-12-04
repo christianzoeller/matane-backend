@@ -79,3 +79,9 @@ SELECT readingMeaningGroup.meanings, readingMeaningGroup.onyomi, readingMeaningG
 FROM readingMeaningGroup
 WHERE kanjiLiteral = ?
 ORDER BY groupIndex;
+
+selectSortedKanjiLiterals:
+SELECT literal
+FROM kanji
+WHERE literal IN :literals
+ORDER BY strokeCount, frequencyRanking IS NULL, frequencyRanking, literal;

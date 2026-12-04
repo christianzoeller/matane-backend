@@ -13,3 +13,12 @@ selectRadicalByLiteral:
 SELECT radical.literal, radical.strokeCount, radical.numberOfKanji, radical.kanjiLiterals
 FROM radical
 WHERE literal = ?;
+
+selectRadicals:
+SELECT literal, strokeCount, numberOfKanji, kanjiLiterals
+FROM radical
+ORDER BY strokeCount ASC, numberOfKanji DESC, literal ASC
+LIMIT :limit OFFSET :offset;
+
+countRadicals:
+SELECT COUNT(*) FROM radical;
