@@ -1,11 +1,16 @@
 package christianzoeller.dev.matane.backend.feature.service
 
+import christianzoeller.dev.matane.backend.feature.model.KanjiListResponse
+import christianzoeller.dev.matane.backend.feature.model.KanjiOverviewModel
 import christianzoeller.dev.matane.backend.feature.model.KanjiResponse
+import christianzoeller.dev.matane.backend.feature.model.PaginationModel
 import christianzoeller.dev.matane.backend.model.domain.Kanji
 import christianzoeller.dev.matane.backend.model.domain.KanjiReadingMeaningGroup
 import christianzoeller.dev.matane.backend.model.domain.KanjiSubset
 import christianzoeller.dev.matane.backend.repository.KanjiRepository
+import java.text.MessageFormat
 import java.util.Locale
+import java.util.ResourceBundle
 
 /**
  * Service exposing kanji to the presentation layer, sourcing them from a
@@ -20,6 +25,41 @@ class KanjiService(
     ): Result<KanjiResponse?> =
         repository.getKanjiByLiteral(literal)
             .map { it?.toResponse(preferredLanguage) }
+
+    internal suspend fun getKanjiTaughtInSchool(
+        limit: Int,
+        offset: Int,
+        preferredLanguages: List<Locale>
+    ): Result<KanjiListResponse> = runCatching {
+        val kanji = repository.getKanjiTaughtInSchool(amount = limit, offset = offset)
+            .getOrThrow()
+        val totalRecords = repository.getNumberOfKanjiTaughtInSchool().getOrThrow()
+        val messages = applicationMessages(preferredLanguages)
+        kanjiListResponse(limit, offset, totalRecords, kanji.map {
+            it.toOverviewModel(context = it.subset.listContext(messages))
+        })
+    }
+
+    internal suspend fun getMostFrequentKanji(limit: Int, offset: Int): Result<KanjiListResponse> = runCatching {
+        val kanji = repository.getMostFrequentKanji(limit, offset).getOrThrow()
+        val totalRecords = repository.getNumberOfMostFrequentKanji().getOrThrow()
+        kanjiListResponse(limit, offset, totalRecords, kanji.map {
+            it.toOverviewModel(context = "# ${requireNotNull(it.frequencyRanking)}")
+        })
+    }
+
+    internal suspend fun getJinmeiyouKanji(
+        limit: Int,
+        offset: Int,
+        preferredLanguages: List<Locale>
+    ): Result<KanjiListResponse> = runCatching {
+        val kanji = repository.getJinmeiyouKanji(limit, offset).getOrThrow()
+        val totalRecords = repository.getNumberOfJinmeiyouKanji().getOrThrow()
+        val messages = applicationMessages(preferredLanguages)
+        kanjiListResponse(limit, offset, totalRecords, kanji.map {
+            it.toOverviewModel(context = it.subset.listContext(messages))
+        })
+    }
 }
 
 private fun Kanji.toResponse(preferredLanguage: Locale?): KanjiResponse = KanjiResponse(
@@ -32,6 +72,49 @@ private fun Kanji.toResponse(preferredLanguage: Locale?): KanjiResponse = KanjiR
     groups = groups.map { it.inPreferredLanguage(preferredLanguage) },
     nanori = nanori
 )
+
+private fun kanjiListResponse(
+    limit: Int,
+    offset: Int,
+    totalRecords: Int,
+    kanji: List<KanjiOverviewModel>
+): KanjiListResponse = KanjiListResponse(
+    pagination = PaginationModel(
+        currentOffset = offset,
+        limit = limit,
+        nextOffset = (offset.toLong() + limit).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+        totalRecords = totalRecords
+    ),
+    kanji = kanji
+)
+
+private fun Kanji.toOverviewModel(context: String?): KanjiOverviewModel = KanjiOverviewModel(
+    literal = literal,
+    meanings = groups.flatMap { group ->
+        group.inPreferredLanguage(null).meanings.map { it.meaning }
+    },
+    context = context
+)
+
+private val applicationMessagesControl =
+    ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES)
+
+private fun applicationMessages(preferredLanguages: List<Locale>): ResourceBundle =
+    preferredLanguages.asSequence()
+        .filter { it.language.isNotEmpty() }
+        .map { locale -> locale to ResourceBundle.getBundle("messages", locale, applicationMessagesControl) }
+        .firstOrNull { (locale, messages) -> locale.language == "en" || messages.locale != Locale.ROOT }
+        ?.second
+        ?: ResourceBundle.getBundle("messages", Locale.ROOT, applicationMessagesControl)
+
+private fun KanjiSubset.listContext(messages: ResourceBundle): String? = when (this) {
+    is KanjiSubset.Kyouiku -> MessageFormat(messages.getString("kanji.school.grade"), messages.locale)
+        .format(arrayOf(taughtInGrade.grade))
+    KanjiSubset.Jouyou -> messages.getString("kanji.school.juniorHigh")
+    is KanjiSubset.Jinmeiyou ->
+        if (isJouyouKanjiVariant) messages.getString("kanji.jinmeiyou.jouyouVariant") else null
+    else -> null
+}
 
 /**
  * Keeps only the meanings in the user's most preferred language, falling back to

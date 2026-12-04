@@ -4,7 +4,8 @@ CREATE TABLE kanji (
     kyouikuGrade INTEGER,
     jinmeiyouIsJouyouVariant INTEGER,
     nanori TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
-    strokeCount INTEGER NOT NULL
+    strokeCount INTEGER NOT NULL,
+    frequencyRanking INTEGER
 );
 
 CREATE TABLE readingMeaningGroup (
@@ -18,17 +19,55 @@ CREATE TABLE readingMeaningGroup (
 );
 
 insertKanji:
-INSERT INTO kanji(literal, subsetType, kyouikuGrade, jinmeiyouIsJouyouVariant, nanori, strokeCount)
-VALUES (?, ?, ?, ?, ?, ?);
+INSERT INTO kanji(literal, subsetType, kyouikuGrade, jinmeiyouIsJouyouVariant, nanori, strokeCount, frequencyRanking)
+VALUES (?, ?, ?, ?, ?, ?, ?);
 
 insertReadingMeaningGroup:
 INSERT INTO readingMeaningGroup(kanjiLiteral, groupIndex, meanings, onyomi, kunyomi)
 VALUES (?, ?, ?, ?, ?);
 
 selectKanjiByLiteral:
-SELECT kanji.literal, kanji.subsetType, kanji.kyouikuGrade, kanji.jinmeiyouIsJouyouVariant, kanji.nanori, kanji.strokeCount
+SELECT *
 FROM kanji
 WHERE literal = ?;
+
+-- Jouyou kanji carry no kyouiku grade, so they sort after every graded kanji
+-- instead of first, where SQLite would place their NULL grade by default.
+selectKanjiTaughtInSchool:
+SELECT *
+FROM kanji
+WHERE subsetType IN (:kyouikuSubsetType, :jouyouSubsetType)
+ORDER BY kyouikuGrade IS NULL, kyouikuGrade, strokeCount, frequencyRanking IS NULL, frequencyRanking, literal
+LIMIT :amount OFFSET :offset;
+
+countKanjiTaughtInSchool:
+SELECT COUNT(*)
+FROM kanji
+WHERE subsetType IN (:kyouikuSubsetType, :jouyouSubsetType);
+
+selectJinmeiyouKanji:
+SELECT *
+FROM kanji
+WHERE subsetType = :subsetType
+ORDER BY jinmeiyouIsJouyouVariant DESC, strokeCount, frequencyRanking IS NULL, frequencyRanking, literal
+LIMIT :amount OFFSET :offset;
+
+countJinmeiyouKanji:
+SELECT COUNT(*)
+FROM kanji
+WHERE subsetType = :subsetType;
+
+selectMostFrequentKanji:
+SELECT *
+FROM kanji
+WHERE frequencyRanking IS NOT NULL
+ORDER BY frequencyRanking, strokeCount, literal
+LIMIT :amount OFFSET :offset;
+
+countMostFrequentKanji:
+SELECT COUNT(*)
+FROM kanji
+WHERE frequencyRanking IS NOT NULL;
 
 selectStrokeCountByLiteral:
 SELECT kanji.strokeCount
