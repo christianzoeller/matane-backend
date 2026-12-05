@@ -364,4 +364,23 @@
             <gloss xml:lang="swe">stockros</gloss>
         </sense>
     </entry>
+    <entry>
+        <ent_seq>2260430</ent_seq>
+        <k_ele>
+            <keb>海の日</keb>
+        </k_ele>
+        <r_ele>
+            <reb>うみのひ</reb>
+        </r_ele>
+        <sense>
+            <pos>&exp;</pos>
+            <pos>&n;</pos>
+            <gloss>Marine Day (national holiday; 3rd Monday of July)</gloss>
+        </sense>
+        <sense>
+            <gloss xml:lang="ger">Tag des Meeres (seit 1996 nationaler Feiertag; am dritten Montag
+                im Juli; ursprünglich am 20. Juli)
+            </gloss>
+        </sense>
+    </entry>
 </JMdict>

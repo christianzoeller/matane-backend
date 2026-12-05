@@ -1,5 +1,7 @@
 package christianzoeller.dev.matane.backend.acceptance
 
+import christianzoeller.dev.matane.backend.feature.model.SearchResultsResponse
+import christianzoeller.dev.matane.backend.feature.model.WordOverviewModel
 import christianzoeller.dev.matane.backend.feature.model.WordReadingElementModel
 import christianzoeller.dev.matane.backend.feature.model.WordResponse
 import christianzoeller.dev.matane.backend.feature.serializer.WordMeaningGroupSerializer
@@ -38,6 +40,7 @@ class VocabularyLookupTests {
         }
     }
 
+    // region Looking up words
     @Test
     fun `looking up a valid word by JMDICT sequence number`() = testApplication {
         // Given: The dictionary service is running with standard data
@@ -118,6 +121,7 @@ class VocabularyLookupTests {
             assertEquals(expectedWord, actualWord)
         }
 
+    // region Other languages
     @Test
     fun `looking up a word in another language by JMDICT sequence number`() = testApplication {
         // Given: The dictionary service is running with standard data
@@ -328,7 +332,9 @@ class VocabularyLookupTests {
             val actualWord = response.body<WordResponse>()
             assertEquals(expectedWord, actualWord)
         }
+    // endregion
 
+    // region Invalid requests
     @Test
     fun `looking up an invalid JMDICT sequence number`() = testApplication {
         // Given: The dictionary service is running with standard data
@@ -344,4 +350,119 @@ class VocabularyLookupTests {
         assertEquals(HttpStatusCode.NotFound, response.status)
         assertFails { response.body<WordResponse>() }
     }
+    // endregion
+    // endregion
+
+    // region Searching for words
+    @Test
+    fun `searching for a word with its kanji spelling returns valid results`() = testApplication {
+        // Given: The dictionary service is running with standard data
+        val client = makeClient()
+        application {
+            module()
+        }
+
+        // When: The user searches for the word "海の日"
+        val response = client.get("/api/v1/word/search?query=海の日")
+
+        // Then: The information on the word "海の日" is returned
+        // And: Information on the kanji contained in the word is also returned
+        // And: The original search term is returned, too
+        assertEquals(HttpStatusCode.OK, response.status)
+
+        val expectedSearchTerm = "海の日"
+        val expectedWord = WordOverviewModel(
+            jmdictSequenceNumber = 2260430,
+            word = "海の日",
+            readings = listOf("うみのひ"),
+            meanings = listOf("Marine Day (national holiday; 3rd Monday of July)")
+        )
+        val expectedKanji = listOf("海", "日")
+
+        val body = response.body<SearchResultsResponse>()
+        val actualSearchTerm = body.searchTerm
+        val actualWord = body.words.singleOrNull()
+
+        // TODO assert more on the kanji?
+        val actualKanji = body.kanjiContainedInSearch?.map { it.literal }
+
+        assertEquals(expectedSearchTerm, actualSearchTerm)
+        assertEquals(expectedWord, actualWord)
+        assertEquals(expectedKanji, actualKanji)
+    }
+
+    @Test
+    fun `searching for words without specifying a search term`() = testApplication {
+        // Given: The dictionary service is running with standard data
+        val client = makeClient()
+        application {
+            module()
+        }
+
+        // When: The user calls the search endpoint but does not specify a
+        // search term
+        val response = client.get("/api/v1/word/search")
+
+        // Then: Then the information that this request cannot be satisfied is
+        // returned.
+        assertEquals(HttpStatusCode.BadRequest, response.status)
+        assertFails { response.body<SearchResultsResponse>() }
+    }
+
+    // region Other languages
+    @Test
+    fun `searching for a word with its kanji spelling with another preferred language`() =
+        testApplication {
+            // Given: The dictionary service is running with standard data
+            val client = makeClient()
+            application {
+                module()
+            }
+
+            // When: The user searches for the word "海の日"
+            // And: They prefer results in German
+            // And: There are meanings for this word in German
+            val response = client.get("/api/v1/word/search?query=海の日") {
+                headers {
+                    append(
+                        name = "Accept-Language",
+                        value = "de,en;q=0.9"
+                    )
+                }
+            }
+
+            // Then: The information on the word "海の日" is returned
+            // And: The meanings of the word are in German
+            // And: Information on the kanji contained in the word is also
+            // returned
+            // And: The meanings of the kanji are returned in German
+            // And: The original search term is returned, too
+            assertEquals(HttpStatusCode.OK, response.status)
+
+            val expectedSearchTerm = "海の日"
+            val expectedWord = WordOverviewModel(
+                jmdictSequenceNumber = 2260430,
+                word = "海の日",
+                readings = listOf("うみのひ"),
+                // TODO awkward whitespace handling
+                meanings = listOf(
+                    "Tag des Meeres (seit 1996 nationaler Feiertag; am dritten Montag\n" +
+                            "                im Juli; ursprünglich am 20. Juli)"
+                )
+            )
+            val expectedKanji = listOf("海", "日")
+
+            val body = response.body<SearchResultsResponse>()
+            val actualSearchTerm = body.searchTerm
+            val actualWord = body.words.singleOrNull()
+
+            // TODO assert more on the kanji -> language of meanings!
+            val actualKanji = body.kanjiContainedInSearch?.map { it.literal }
+
+            assertEquals(expectedSearchTerm, actualSearchTerm)
+            assertEquals(expectedWord, actualWord)
+            assertEquals(expectedKanji, actualKanji)
+        }
+    // endregion
+    // endregion
 }
