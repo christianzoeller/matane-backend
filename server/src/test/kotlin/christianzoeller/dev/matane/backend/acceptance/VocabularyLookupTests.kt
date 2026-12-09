@@ -444,10 +444,8 @@ class VocabularyLookupTests {
                 jmdictSequenceNumber = 2260430,
                 word = "海の日",
                 readings = listOf("うみのひ"),
-                // TODO awkward whitespace handling
                 meanings = listOf(
-                    "Tag des Meeres (seit 1996 nationaler Feiertag; am dritten Montag\n" +
-                            "                im Juli; ursprünglich am 20. Juli)"
+                    "Tag des Meeres (seit 1996 nationaler Feiertag; am dritten Montag im Juli; ursprünglich am 20. Juli)"
                 )
             )
             val expectedKanji = listOf("海", "日")
