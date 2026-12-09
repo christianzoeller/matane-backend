@@ -7,6 +7,9 @@ import christianzoeller.dev.matane.backend.model.domain.Word
 class VocabularyRepositoryImpl(
     private val datasource: VocabularyDatasource = VocabularyDatasourceImpl()
 ) : VocabularyRepository {
+    override suspend fun searchWords(query: String): Result<List<Word>> =
+        runCatching { datasource.searchWords(query) }
+
     override suspend fun getWordByJmdictSequenceNumber(
         jmdictSequenceNumber: Long
     ): Result<Word?> =

@@ -110,3 +110,13 @@ SELECT wordMeaningGroup.meanings, wordMeaningGroup.iso639LanguageCode, wordMeani
 FROM wordMeaningGroup
 WHERE wordJmdictSequenceNumber = ?
 ORDER BY groupIndex;
+
+selectMatchingWordSequenceNumbers:
+SELECT wordJmdictSequenceNumber
+FROM wordKanjiElement
+WHERE word = :query
+UNION
+SELECT wordJmdictSequenceNumber
+FROM wordReadingElement
+WHERE reading = :query
+ORDER BY wordJmdictSequenceNumber;

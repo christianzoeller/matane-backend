@@ -1,10 +1,13 @@
 package christianzoeller.dev.matane.backend.feature.service
 
+import christianzoeller.dev.matane.backend.feature.model.SearchResultsResponse
+import christianzoeller.dev.matane.backend.feature.model.WordOverviewModel
 import christianzoeller.dev.matane.backend.feature.model.WordReadingElementModel
 import christianzoeller.dev.matane.backend.feature.model.WordResponse
 import christianzoeller.dev.matane.backend.model.domain.Word
 import christianzoeller.dev.matane.backend.model.domain.WordMeaningGroup
 import christianzoeller.dev.matane.backend.model.domain.WordReadingElement
+import christianzoeller.dev.matane.backend.repository.KanjiRepository
 import christianzoeller.dev.matane.backend.repository.VocabularyRepository
 import java.util.Locale
 import java.util.MissingResourceException
@@ -15,14 +18,50 @@ import java.util.MissingResourceException
  * [WordResponse].
  */
 class VocabularyService(
-    private val repository: VocabularyRepository
+    private val repository: VocabularyRepository,
+    private val kanjiRepository: KanjiRepository
 ) {
+    internal suspend fun searchWords(
+        query: String,
+        preferredLanguage: Locale?
+    ): Result<SearchResultsResponse> = runCatching {
+        val words = repository.searchWords(query).getOrThrow()
+        val kanji = query.codePoints().toArray()
+            .filter { Character.UnicodeScript.of(it) == Character.UnicodeScript.HAN }
+            .distinct()
+            .mapNotNull { codePoint ->
+                val literal = String(Character.toChars(codePoint))
+                kanjiRepository.getKanjiByLiteral(literal).getOrThrow()
+                    ?.toOverviewModel(preferredLanguage = preferredLanguage)
+            }
+
+        SearchResultsResponse(
+            searchTerm = query,
+            words = words.map { it.toOverviewModel(preferredLanguage) },
+            kanjiContainedInSearch = kanji.ifEmpty { null }
+        )
+    }
+
     internal suspend fun getWordByJmdictSequenceNumber(
         jmdictSequenceNumber: Long,
         preferredLanguage: Locale?
     ): Result<WordResponse?> =
         repository.getWordByJmdictSequenceNumber(jmdictSequenceNumber)
             .map { word -> word?.toResponse(preferredLanguage) }
+}
+
+private fun Word.toOverviewModel(preferredLanguage: Locale?): WordOverviewModel {
+    val spellings = kanjiElements.map { it.word }
+    val readings = readingElements.map { it.reading }
+    val versions = spellings.ifEmpty { readings }
+
+    return WordOverviewModel(
+        jmdictSequenceNumber = jmdictSequenceNumber,
+        word = versions.first(),
+        otherVersions = versions.drop(1).ifEmpty { null },
+        readings = readings.takeIf { spellings.isNotEmpty() },
+        meanings = meaningGroups.inPreferredLanguage(preferredLanguage).flatMap { it.meanings }
+    )
 }
 
 private fun Word.toResponse(preferredLanguage: Locale?): WordResponse = WordResponse(

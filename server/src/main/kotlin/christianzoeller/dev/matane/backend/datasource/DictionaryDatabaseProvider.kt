@@ -8,16 +8,23 @@ import christianzoeller.dev.matane.backend.db.Radical
 import christianzoeller.dev.matane.backend.db.ReadingMeaningGroup
 import christianzoeller.dev.matane.backend.db.WordMeaningGroup
 import christianzoeller.dev.matane.backend.model.domain.KanjiMeaning
+import kotlinx.serialization.json.Json
 
 /**
- * Encodes a list of strings as a single newline-separated string. Readings and
- * meanings never contain newlines, so this round-trips losslessly.
+ * Encodes readings and kanji literals as newline-separated strings.
  */
 private val stringListAdapter = object : ColumnAdapter<List<String>, String> {
     override fun decode(databaseValue: String): List<String> =
         if (databaseValue.isEmpty()) emptyList() else databaseValue.split("\n")
 
     override fun encode(value: List<String>): String = value.joinToString("\n")
+}
+
+// JMdict glosses can contain embedded newlines.
+private val wordMeaningListAdapter = object : ColumnAdapter<List<String>, String> {
+    override fun decode(databaseValue: String): List<String> = Json.decodeFromString(databaseValue)
+
+    override fun encode(value: List<String>): String = Json.encodeToString(value)
 }
 
 /**
@@ -68,7 +75,7 @@ object DictionaryDatabaseProvider {
                 kunyomiAdapter = stringListAdapter
             ),
             wordMeaningGroupAdapter = WordMeaningGroup.Adapter(
-                meaningsAdapter = stringListAdapter
+                meaningsAdapter = wordMeaningListAdapter
             ),
             radicalAdapter = Radical.Adapter(
                 kanjiLiteralsAdapter = stringListAdapter

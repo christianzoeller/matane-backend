@@ -1,9 +1,11 @@
 package christianzoeller.dev.matane.backend.app
 
+import christianzoeller.dev.matane.backend.datasource.KanjiDatasourceImpl
 import christianzoeller.dev.matane.backend.datasource.VocabularyDatasource
 import christianzoeller.dev.matane.backend.datasource.VocabularyDatasourceImpl
 import christianzoeller.dev.matane.backend.feature.route.vocabularyRoutes
 import christianzoeller.dev.matane.backend.feature.service.VocabularyService
+import christianzoeller.dev.matane.backend.repository.KanjiRepositoryImpl
 import christianzoeller.dev.matane.backend.repository.VocabularyRepository
 import christianzoeller.dev.matane.backend.repository.VocabularyRepositoryImpl
 import io.ktor.server.application.*
@@ -18,7 +20,8 @@ import io.ktor.server.routing.*
 fun Application.configureVocabulary() {
     val datasource: VocabularyDatasource = VocabularyDatasourceImpl()
     val repository: VocabularyRepository = VocabularyRepositoryImpl(datasource)
-    val service = VocabularyService(repository)
+    val kanjiRepository = KanjiRepositoryImpl(KanjiDatasourceImpl())
+    val service = VocabularyService(repository, kanjiRepository)
 
     routing {
         vocabularyRoutes(service)

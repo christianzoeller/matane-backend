@@ -14,6 +14,10 @@ import christianzoeller.dev.matane.backend.model.domain.WordReadingElement
 class VocabularyDatasourceImpl : VocabularyDatasource {
     private val queries = DictionaryDatabaseProvider.database.vocabularyQueries
 
+    override fun searchWords(query: String): List<Word> =
+        queries.selectMatchingWordSequenceNumbers(query).executeAsList()
+            .mapNotNull(::getWordByJmdictSequenceNumber)
+
     override fun getWordByJmdictSequenceNumber(
         jmdictSequenceNumber: Long
     ): Word? {

@@ -3,6 +3,8 @@ package christianzoeller.dev.matane.backend.repository
 import christianzoeller.dev.matane.backend.model.domain.Word
 
 interface VocabularyRepository {
+    suspend fun searchWords(query: String): Result<List<Word>>
+
     /**
      * Attempts to retrieve a word by its [jmdictSequenceNumber].
      *

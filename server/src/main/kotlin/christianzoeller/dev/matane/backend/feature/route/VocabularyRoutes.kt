@@ -11,6 +11,21 @@ import java.util.Locale
  * Registers the vocabulary endpoints, delegating to a [VocabularyService].
  */
 fun Route.vocabularyRoutes(vocabularyService: VocabularyService) {
+    get("/api/v1/word/search") {
+        val query = call.request.queryParameters["query"]
+        if (query.isNullOrBlank()) {
+            call.respond(HttpStatusCode.BadRequest)
+            return@get
+        }
+
+        vocabularyService.searchWords(query, call.request.preferredLanguage())
+            .onSuccess { call.respond(it) }
+            .onFailure { throwable ->
+                call.application.environment.log.error("Failed to search for words", throwable)
+                call.respond(HttpStatusCode.InternalServerError)
+            }
+    }
+
     get("/api/v1/word/{sequenceNumber}") {
         val sequenceNumber = call.parameters["sequenceNumber"]?.toLongOrNull()
         if (sequenceNumber == null) {
@@ -18,12 +33,7 @@ fun Route.vocabularyRoutes(vocabularyService: VocabularyService) {
             return@get
         }
 
-        val preferredLanguage = call.request.acceptLanguageItems()
-            .firstOrNull()
-            ?.value
-            ?.let(Locale::forLanguageTag)
-
-        vocabularyService.getWordByJmdictSequenceNumber(sequenceNumber, preferredLanguage)
+        vocabularyService.getWordByJmdictSequenceNumber(sequenceNumber, call.request.preferredLanguage())
             .onSuccess { word ->
                 if (word == null) {
                     call.respond(HttpStatusCode.NotFound)
@@ -40,3 +50,6 @@ fun Route.vocabularyRoutes(vocabularyService: VocabularyService) {
             }
     }
 }
+
+private fun ApplicationRequest.preferredLanguage(): Locale? =
+    acceptLanguageItems().firstOrNull()?.value?.let(Locale::forLanguageTag)
