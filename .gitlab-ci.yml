@@ -22,11 +22,14 @@ test:
       allow_failure: true
   script:
     - ./gradlew test
+    - apt-get update && apt-get install -y --no-install-recommends python3 python3-venv
+    - ./scripts/test-acceptance.sh
   artifacts:
     when: always
     reports:
       junit:
         - '**/test-results/**/TEST-*.xml'
+        - build/acceptance/TEST-http-acceptance.xml
 
 build:
   image: gradle:9-jdk21

@@ -40,6 +40,14 @@ To build or run the project, use one of the following tasks:
 | `./gradlew build`   | Build the project |
 | `./gradlew run`     | Run the server    |
 
+### HTTP acceptance tests
+
+Run `./scripts/test-acceptance.sh` with Bash, Python 3.10+ with `venv`, and JDK 21.
+The script installs pytest and HTTPX into a local virtual environment, starts a test
+server with the same dictionary fixtures as the Kotlin tests, and stops it when
+pytest exits. GitLab CI runs the same script and collects
+`build/acceptance/TEST-http-acceptance.xml`.
+
 ## Dictionary data
 
 The project makes use of the following public-domain projects as data sources:

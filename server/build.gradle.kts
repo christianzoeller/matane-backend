@@ -50,3 +50,24 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 }
+
+tasks.register("prepareAcceptanceServer") {
+    group = "verification"
+    description = "Prepares the Java launcher arguments for the seeded HTTP acceptance server."
+    val acceptanceServerClasspath = sourceSets.test.get().runtimeClasspath
+    val acceptanceServerArgs = layout.buildDirectory.file("acceptance/server.args")
+    inputs.files(acceptanceServerClasspath)
+    outputs.file(acceptanceServerArgs)
+
+    doLast {
+        val classpath = acceptanceServerClasspath.asPath
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+        val argsFile = acceptanceServerArgs.get().asFile
+        argsFile.parentFile.mkdirs()
+        argsFile.writeText(
+            "-classpath\n\"$classpath\"\n" +
+                "christianzoeller.dev.matane.backend.testsupport.AcceptanceServerKt\n"
+        )
+    }
+}
