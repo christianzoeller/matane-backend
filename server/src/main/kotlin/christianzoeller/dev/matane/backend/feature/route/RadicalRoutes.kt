@@ -54,7 +54,7 @@ fun Route.radicalRoutes(radicalService: RadicalService) {
         radicalService.getRadicalByLiteral(literal)
             .onSuccess { radical ->
                 if (radical == null) {
-                    call.respond(HttpStatusCode.BadRequest)
+                    call.respond(HttpStatusCode.NotFound)
                 } else {
                     call.respond(radical)
                 }
