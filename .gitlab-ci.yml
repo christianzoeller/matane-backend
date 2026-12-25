@@ -22,13 +22,27 @@ test:
       allow_failure: true
   script:
     - ./gradlew test
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - '**/test-results/**/TEST-*.xml'
+
+acceptance:
+  image: gradle:9-jdk21
+  stage: test
+  rules:
+    - if: $CI_COMMIT_REF_PROTECTED == 'true' || $CI_PIPELINE_SOURCE == 'merge_request_event'
+      when: on_success
+    - when: manual
+      allow_failure: true
+  script:
     - apt-get update && apt-get install -y --no-install-recommends python3 python3-venv
     - ./scripts/test-acceptance.sh
   artifacts:
     when: always
     reports:
       junit:
-        - '**/test-results/**/TEST-*.xml'
         - build/acceptance/TEST-http-acceptance.xml
 
 build:
@@ -36,6 +50,7 @@ build:
   stage: build
   needs:
     - test
+    - acceptance
   rules:
     - if: $CI_COMMIT_REF_PROTECTED == 'true' || $CI_PIPELINE_SOURCE == 'merge_request_event'
       when: on_success
