@@ -38,5 +38,5 @@ def test_looking_up_an_invalid_radical_by_literal(client):
 
     # Then: The information that such a radical does not exist is returned
     assert response.status_code == 404
-    assert response.body == b""
+    assert response.content == b""
 # endregion
