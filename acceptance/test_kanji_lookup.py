@@ -106,3 +106,130 @@ def test_looking_up_an_invalid_kanji_by_literal(client):
     assert response.status_code == 404
     assert response.content == b""
 # endregion
+
+
+# region Kanji lists
+# region Most frequent
+def test_looking_up_the_first_most_frequently_used_kanji(client):
+    # Given: The dictionary service is running with standard data
+
+    # When: The user looks up the first 5 most frequently used kanji
+    response = client.get("/api/v1/kanji/lists/most-frequent", params={"limit": 5})
+
+    # Then: 5 kanji are returned
+    # And: Those with a lower frequency ranking come first
+    # And: The user gets information on follow-up data.
+    assert response.status_code == 200
+    page = response.json()
+    assert page["pagination"] == {
+        "currentOffset": 0, "limit": 5, "nextOffset": 5, "totalRecords": 18,
+    }
+    assert [(kanji["literal"], kanji["context"]) for kanji in page["kanji"]] == [
+        ("日", "# 1"),
+        ("五", "# 31"),
+        ("気", "# 113"),
+        ("海", "# 200"),
+        ("引", "# 218"),
+    ]
+
+
+def test_looking_up_the_last_most_frequently_used_kanji(client):
+    # Given: The dictionary service is running with standard data
+
+    # When: The user looks up the last 4 most frequently used kanji.
+    response = client.get(
+        "/api/v1/kanji/lists/most-frequent",
+        params={"limit": 4, "offset": 14},
+    )
+
+    # Then: 4 kanji are returned
+    # And: Those with a lower frequency ranking come first.
+    # And: The user gets information that there are no further kanji.
+    assert response.status_code == 200
+    page = response.json()
+    assert page["pagination"] == {
+        "currentOffset": 14, "limit": 4, "nextOffset": 18, "totalRecords": 18,
+    }
+    assert [(kanji["literal"], kanji["context"]) for kanji in page["kanji"]] == [
+        ("伍", "# 1881"),
+        ("郁", "# 1920"),
+        ("汽", "# 2020"),
+        ("饗", "# 2347"),
+    ]
+
+
+def test_looking_up_all_most_frequently_used_kanji(client):
+    # Given: The dictionary service is running with standard data
+
+    # When: The user looks up all most frequently used kanji in three
+    # batches
+    first_response = client.get("/api/v1/kanji/lists/most-frequent", params={"limit": 7})
+    assert first_response.status_code == 200
+    first_page = first_response.json()
+
+    second_response = client.get(
+        "/api/v1/kanji/lists/most-frequent",
+        params={"limit": 7, "offset": first_page["pagination"]["nextOffset"]},
+    )
+    assert second_response.status_code == 200
+    second_page = second_response.json()
+
+    third_response = client.get(
+        "/api/v1/kanji/lists/most-frequent",
+        params={"limit": 7, "offset": second_page["pagination"]["nextOffset"]},
+    )
+
+    # Then: 7 kanji are returned for the first and second batch
+    # And: The last batch contains the remaining 4 kanji and a signal that
+    # there are no more kanji.
+    assert third_response.status_code == 200
+    third_page = third_response.json()
+
+    assert first_page["pagination"] == {
+        "currentOffset": 0, "limit": 7, "nextOffset": 7, "totalRecords": 18,
+    }
+    assert second_page["pagination"] == {
+        "currentOffset": 7, "limit": 7, "nextOffset": 14, "totalRecords": 18,
+    }
+    assert third_page["pagination"] == {
+        "currentOffset": 14, "limit": 7, "nextOffset": 21, "totalRecords": 18,
+    }
+
+    assert [(kanji["literal"], kanji["context"]) for kanji in first_page["kanji"]] == [
+        ("日", "# 1"),
+        ("五", "# 31"),
+        ("気", "# 113"),
+        ("海", "# 200"),
+        ("引", "# 218"),
+        ("語", "# 301"),
+        ("美", "# 462"),
+    ]
+    assert [(kanji["literal"], kanji["context"]) for kanji in second_page["kanji"]] == [
+        ("響", "# 502"),
+        ("異", "# 631"),
+        ("郡", "# 965"),
+        ("郷", "# 1077"),
+        ("悟", "# 1411"),
+        ("郭", "# 1670"),
+        ("吾", "# 1828"),
+    ]
+    assert [(kanji["literal"], kanji["context"]) for kanji in third_page["kanji"]] == [
+        ("伍", "# 1881"),
+        ("郁", "# 1920"),
+        ("汽", "# 2020"),
+        ("饗", "# 2347"),
+    ]
+
+
+def test_looking_up_the_most_frequently_used_kanji_without_specifying_an_amount(client):
+    # Given: The dictionary service is running with standard data
+
+    # When: The user looks up the most frequent kanji.
+    # And: They do not specify the amount of kanji they want to get
+    response = client.get("/api/v1/kanji/lists/most-frequent")
+
+    # Then: The information that this request cannot be satisfied is returned.
+    assert response.status_code == 400
+    assert response.content == b""
+# endregion
+# endregion
